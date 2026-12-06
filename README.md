@@ -9,6 +9,14 @@ The public 12-week plan is hosted on GitHub Pages from `main` at the repository 
 
 Open [the weekly plan](https://rongilad-dotcom.github.io/tel-aviv-marathon-2027/#plan) directly in Safari or any browser. No Scriptable install or key is required to view it. On iPhone, use Safari's **Share → Add to Home Screen** to open it full screen from its own TLV 2:45 icon.
 
+### Reading the plan
+
+The page is ordered **01 Training plan → 02 Course → 03 Running guide**. The current week opens first. Each workout separates its date, distance and suggested start time from its instructions and pace targets; mobile cards show the same content at full width. Numeric intervals and pace ranges retain left-to-right order inside the Hebrew layout.
+
+Use the week selector or Previous/Next buttons to navigate. The toolbar can return to the current week, show every workout, show just the weekly summaries, or print the full plan. The expandable guidance below the schedule explains the training rules and cloud updates. Weekly totals reflect published adjustments, while the volume chart explicitly shows the baseline.
+
+When changing frontend assets, keep the version query in `index.html` and the module imports in `assets/app.js` aligned so returning Home Screen visitors receive compatible HTML, CSS and JavaScript.
+
 ### Daily Garmin refresh
 
 In the repository's **Settings → Secrets and variables → Actions**, add the repository secret `GARMIN_API_KEY`. Do not use Deploy keys, a repository variable, or a file. Under **Actions → Refresh training plan**, use **Run workflow** for an immediate refresh. Scheduled runs are requested for 20:00 Israel time (18:00 UTC during this training block); GitHub may start them late.

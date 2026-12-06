@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<meta name="description" content="תוכנית האימונים למרתון תל אביב 2027: פירוט שבועי, קצבים, הכנה למסלול והתאמות המבוססות על Garmin.">
 <title>הדרך ל־2:45 | מרתון תל אביב 2027</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
@@ -11,76 +12,115 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TLV 2:45">
 <meta name="theme-color" content="#112f2d">
-<link rel="stylesheet" href="./assets/site.css?v=weekly-plan-2">
+<link rel="stylesheet" href="./assets/site.css?v=plan-polish-3">
 </head>
 <body>
+<a class="skip-link" href="#plan">דילוג לתוכנית השבועית</a>
 <header class="top">
   <nav class="wrap nav" aria-label="ניווט באתר">
-    <a class="brand" href="#top">תל אביב / 2027</a>
-    <a href="#plan">תוכנית שבועית</a><a href="#course">מסלול</a><a href="#guide">קצבים</a>
+    <a class="brand" href="#top" aria-label="מרתון תל אביב 2027 · לראש העמוד"><bdi dir="ltr">TLV <span>/ 2027</span></bdi></a>
+    <div class="nav-links">
+      <a href="#plan">תוכנית שבועית</a>
+      <a href="#course">המסלול</a>
+      <a href="#guide">מדריך ריצה</a>
+    </div>
     <button class="theme" id="theme" type="button" aria-label="החלפת מצב תאורה">תצוגה</button>
   </nav>
 </header>
 <div class="hero" id="top">
   <div class="wrap rise">
-    <p class="overline">תוכנית אימונים למרתון · 6 בדצמבר 2026 עד 26 בפברואר 2027</p>
+    <p class="overline">מרתון תל אביב 2027 · תוכנית האימונים</p>
     <h1>הדרך ל־<bdi>2:45</bdi></h1>
-    <p class="lede">תוכנית כביש מתקדמת למרתון תל אביב, עם ארוכות ביום שישי, תרגול עליות ושני מבחנים לבחירת קצב הזינוק. 2:45 הוא יעד, לא תחזית.</p>
-    <a href="#plan" class="cta">לתוכנית השבועית ↓</a>
+    <p class="lede">12 שבועות של בנייה הדרגתית, ארוכות בשישי והכנה לעליות בחלק האחרון של המסלול.</p>
+    <p class="hero-note"><bdi>2:45</bdi> הוא יעד שאפתני. קצב הזינוק ייבחר לפי אימוני המבחן וההתאוששות.</p>
     <div class="stats">
-      <div class="stat"><strong><bdi>3:54.6</bdi></strong><span>דק׳ לק״מ ל־<bdi>2:45</bdi></span></div>
-      <div class="stat"><strong id="peak">124 ק״מ</strong><span>שבוע שיא מתוכנן · תקרה 150</span></div>
-      <div class="stat"><strong>12 שבועות</strong><span>תוכנית אימונים מלאה</span></div>
-      <div class="stat"><strong><bdi>26.02 · 07:15</bdi></strong><span>זינוק ביום שישי · לפי הלו״ז הרשמי</span></div>
+      <div class="stat"><span>קצב ממוצע ליעד</span><strong><bdi>3:54.6</bdi> <small>דק׳/ק״מ</small></strong></div>
+      <div class="stat"><span>נפח שיא בתוכנית הבסיס</span><strong id="peak"><bdi>124</bdi> <small>ק״מ</small></strong></div>
+      <div class="stat"><span>ארוכות מעל 30 ק״מ</span><strong>5 <small>בתוכנית הבסיס</small></strong></div>
+      <div class="stat"><span>יום המרוץ · שישי</span><strong><bdi>26.02.2027</bdi></strong><span>זינוק <bdi>07:15</bdi> · לפי הלו״ז הרשמי</span></div>
     </div>
   </div>
 </div>
 <main class="wrap">
   <section class="section" id="plan" aria-labelledby="plan-title">
-    <div class="head"><h2 id="plan-title">התוכנית השבועית</h2></div>
-    <p id="adapt-status" class="sync-status" role="status">טוען את תוכנית האימונים…</p>
+    <div class="head">
+      <p class="kicker"><bdi>01</bdi><span>תוכנית האימונים</span></p>
+      <h2 id="plan-title">התוכנית השבועית</h2>
+    </div>
+    <div class="sync-panel">
+      <p id="adapt-status" class="sync-status" role="status" data-state="loading">טוען את תוכנית האימונים…</p>
+      <p class="sync-schedule">עדכון יומי מתוכנן ל־<bdi>20:00</bdi> · שעון ישראל</p>
+    </div>
     <div class="week-picker">
-      <button id="previous-week" type="button">הקודם</button>
-      <select id="week-select" aria-label="בחירת שבוע"></select>
-      <button id="next-week" type="button">הבא</button>
+      <button id="previous-week" type="button" aria-label="לשבוע הקודם" aria-controls="weeks"><span aria-hidden="true">→</span> הקודם</button>
+      <select id="week-select" aria-label="בחירת שבוע" aria-controls="weeks"></select>
+      <button id="next-week" type="button" aria-label="לשבוע הבא" aria-controls="weeks">הבא <span aria-hidden="true">←</span></button>
     </div>
     <div id="weeks" class="weeks"></div>
     <noscript><p class="note caution">כדי להציג את פירוט השבועות יש להפעיל JavaScript בדפדפן.</p></noscript>
-    <div class="toolbar" aria-label="פעולות לתוכנית">
+    <div class="toolbar" role="group" aria-label="תצוגת התוכנית">
       <button class="tool primary" id="current-week" type="button">לשבוע הנוכחי</button>
-      <button class="tool" id="all-weeks" type="button">פתיחת כל השבועות</button>
-      <button class="tool" id="close-weeks" type="button">סגירת כל השבועות</button>
-      <button class="tool" id="print-plan" type="button">הדפסה</button>
+      <button class="tool" id="all-weeks" type="button">כל השבועות</button>
+      <button class="tool" id="close-weeks" type="button">סיכום השבועות</button>
+      <button class="tool" id="print-plan" type="button">הדפסת התוכנית</button>
     </div>
-    <details class="plan-extra"><summary>הנחיות ונפח שבועי</summary>
-      <p class="muted">הארוכה בשישי בבוקר, שבת להתאוששות, ופילאטיס בראשון וברביעי ב־09:00. הקצבים בכרטיסים הם בדקות לק״מ במישור; בעליות וברוח המאמץ קודם. המרחק כולל חימום, התאוששות ושחרור.</p>
-      <p class="note plan-note"><strong>בתוכנית הבסיס: חמש ארוכות מעל 30 ק״מ, לא כולל המרוץ.</strong> ב־29.1 אפשר להאריך את ה־34 ל־35 ק״מ קלים רק לאחר התאוששות טובה ובלי להוסיף לנפח השבועי. בחזרת המרתון ב־5.2 יש גרסאות של 32 ו־34 ק״מ; בשתיהן המקטע השני מתחיל אחרי 24 ק״מ וכולל עלייה. טווחי הקילומטרים בכרטיסים נמדדים מתחילת הריצה. 124 ק״מ הוא שיא מתוכנן, לא מכסת חובה.</p>
-      <article class="card">
-        <h3>נפח שבועי בתוכנית הבסיס · ק״מ</h3>
-        <figure class="figure">
-          <svg id="volume-chart" viewBox="0 0 720 167" role="img" aria-labelledby="vol-title vol-desc" dir="ltr">
-            <title id="vol-title">גרף נפח הריצה לפי שבוע</title><desc id="vol-desc">שיא של 124 ק״מ בשבוע 8. בשבוע 12 יש 30 ק״מ לפני המרתון, והעמודה כוללת גם את המרתון.</desc>
-          </svg>
-          <figcaption>שבועות 1–12. עמודת המרוץ כוללת 42.2 ק״מ במרתון ו־30 ק״מ לפניו.</figcaption>
-        </figure>
-      </article>
+    <details class="plan-extra">
+      <summary>עקרונות התוכנית, נפח שבועי ועדכוני Garmin</summary>
+      <div class="extra-content">
+        <div class="grid">
+          <article class="card">
+            <h3>השגרה השבועית</h3>
+            <ul class="copy-list">
+              <li>השבוע מתחיל ביום ראשון. הארוכה בשישי בבוקר ושבת מיועדת להתאוששות.</li>
+              <li>פילאטיס בראשון וברביעי ב־<bdi>09:00</bdi>. שעות הריצה הן הצעה לאימוני בוקר.</li>
+              <li>כל מרחק כולל חימום, ריצות התאוששות ושחרור. טווחי הקילומטרים נמדדים מתחילת הריצה.</li>
+              <li>הקצבים מוצגים בדקות לק״מ במישור. בעליות וברוח יש לשמור על המאמץ, לא לכפות קצב.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>ארוכות וניהול עומס</h3>
+            <p>בתוכנית הבסיס חמש ארוכות מעל 30 ק״מ, ללא המרוץ. נפח השיא הוא 124 ק״מ והתקרה היא 150 ק״מ בשבוע — לא מכסה שיש להשלים.</p>
+            <p>ב־<bdi>29.1</bdi> אפשר להאריך מ־34 ל־35 ק״מ רק לאחר התאוששות טובה, ולקזז ק״מ מחמישי. בחזרת המרתון ב־<bdi>5.2</bdi> אפשר לבחור ב־32 או ב־34 ק״מ; בשתיהן המקטע השני מתחיל בק״מ 24 וכולל עלייה.</p>
+          </article>
+        </div>
+        <article class="card">
+          <h3>נפח שבועי בתוכנית הבסיס</h3>
+          <figure class="figure">
+            <svg id="volume-chart" viewBox="0 0 720 167" role="img" aria-labelledby="vol-title vol-desc" dir="ltr">
+              <title id="vol-title">נפח הריצה השבועי בקילומטרים</title><desc id="vol-desc">שיא של 124 ק״מ בשבוע 8. בשבוע 12 יש 30 ק״מ לפני המרתון; העמודה כוללת גם את המרוץ.</desc>
+            </svg>
+            <figcaption>שבועות <bdi>1–12</bdi> · מרחק בק״מ. שבוע המרוץ כולל 30 ק״מ לפני הזינוק ו־42.2 ק״מ במרתון. הגרף מציג את הבסיס; התאמות Garmin מופיעות בכרטיסי האימון ובסך השבוע.</figcaption>
+          </figure>
+        </article>
+        <article class="card update-explainer">
+          <h3>איך התוכנית מתעדכנת?</h3>
+          <p>GitHub בודק את נתוני Garmin מדי יום, בעדכון שמתוכנן ל־<bdi>20:00</bdi> לפי שעון ישראל. ייתכן עיכוב בתחילת העדכון. החישוב משתמש בריצות עד סוף היום הקודם, ועשוי להפחית את המרחקים בשבוע הקרוב לפי הנפח שבוצע והריצה הארוכה ביותר בשבועיים האחרונים. ההתאמות מתחילות לאחר שבוע מלא בתוכנית; שבוע המרוץ נשאר קבוע.</p>
+          <p>תאריך העדכון מופיע מעל בורר השבועות. ההתאמה האוטומטית אינה מחליפה שיקול דעת לפי עייפות, כאב או התאוששות, ואינה משנה את האימונים שכבר שמורים בשעון. באתר מתפרסמות רק התאמות לתוכנית — ללא היסטוריית הפעילות או מפתח הגישה.</p>
+        </article>
+      </div>
     </details>
   </section>
   <section class="section" id="course" aria-labelledby="course-title">
-    <div class="head"><p class="kicker">01 / תוואי</p><h2 id="course-title">השיפוע מגיע כשהרגליים כבר עייפות</h2><p class="muted">מסלול כביש חופי ועירוני, עם גלים קטנים לאורך הדרך ועלייה בולטת בחלק המאוחר.</p></div>
-    <article class="card">
-      <h3>פרופיל גובה משוער · קובץ המסלול של המארגנים</h3>
+    <div class="head">
+      <p class="kicker"><bdi>02</bdi><span>המסלול</span></p>
+      <h2 id="course-title">לשמור כוחות לחלק האחרון</h2>
+      <p class="section-intro">מסלול חופי ועירוני עם שינויי גובה. הדגש: מאמץ יציב, במיוחד בעליות המאוחרות.</p>
+    </div>
+    <article class="card chart-card">
+      <h3>פרופיל גובה משוער</h3>
+      <p class="muted">על בסיס קובץ המסלול שמקושר באתר המארגנים. האזורים המודגשים מסמנים את העליות העיקריות לתרגול.</p>
       <figure class="figure">
+        <p class="chart-units">גובה במטרים מעל פני הים · מרחק בק״מ</p>
         <svg id="elevation" viewBox="0 0 720 188" role="img" aria-labelledby="elev-title elev-desc" dir="ltr">
           <title id="elev-title">פרופיל גובה משוער של מרתון תל אביב</title>
           <desc id="elev-desc">מקילומטר 26 עד 28 מופיע גל, והעלייה המאוחרת מגיעה לשיא של כ־35 מטר מעל פני הים סביב קילומטר 33, ואחריה ירידה.</desc>
         </svg>
-        <figcaption>פרופיל מוחלק ומוצג בקנה מידה של 42.195 ק״מ. זה ה־GPX שמקושר בדף 2027, אף ששם הקובץ הפנימי הוא מסלול 2026; המסלול עשוי להשתנות. מיקום העליות משוער, ואין כאן אומדן מדויק של הטיפוס המצטבר.</figcaption>
+        <figcaption>הפרופיל מוחלק ומותאם למרחק של <bdi>42.195</bdi> ק״מ. קובץ ה־GPX מקושר מעמוד 2027, אך מזוהה בתוכו כמסלול 2026. המסלול עשוי להשתנות; מיקום העליות משוער, ואין כאן מדידה מדויקת של הטיפוס המצטבר.</figcaption>
       </figure>
     </article>
     <div class="grid milestones">
-      <article class="card"><h3>עד ק״מ 25 · לא לצבור זמן בכוח</h3><p>פתיחה רגועה והאצה הדרגתית לקצב שנבחר. ליעד א׳, ממוצע של <bdi>19:33</bdi> ל־5 ק״מ הוא נקודת ייחוס, לא חובה למקטע הראשון. בטיילת וביפו, שמור על המאמץ ברוח פנים והעדף את שילוט הק״מ על פני הקצב המיידי בשעון.</p></article>
-      <article class="card"><h3>ק״מ 26–28 ו־31–34 · לרוץ לפי מאמץ</h3><p>יש גל סביב 26–28 ועלייה מודגשת סביב 31–34. בעלייה שמור על צעדים קצרים ומאמץ יציב; אל תנסה לפצות מיד בירידה. בשבועות 3, 5, 7 ו־9 יש תרגול תוואי, ובשבוע 9 הוא מגיע עם רגליים עייפות.</p></article>
+      <article class="card"><p class="card-eyebrow">פתיחה מבוקרת</p><h3>עד ק״מ 25</h3><p>התחל ברוגע והתייצב בהדרגה על הקצב שנבחר. ממוצע של <bdi>19:33</bdi> ל־5 ק״מ תואם בקירוב ליעד א׳, אך אינו דרישה למקטע הראשון. ברוח פנים שמור על המאמץ; העדף את שילוט הק״מ על פני הקצב המיידי בשעון.</p></article>
+      <article class="card"><p class="card-eyebrow">מאמץ לפני קצב</p><h3>ק״מ <bdi>26–28</bdi> ו־<bdi>31–34</bdi></h3><p>בעלייה שמור על צעדים קצרים ומאמץ יציב, ואל תנסה להחזיר מיד את הזמן בירידה. בשבועות 3, 7, 8 ו־9 משולב תרגול תוואי גלי. בחזרת המרתון בשבוע 9 העלייה מגיעה במקטע השני, לאחר 24 ק״מ.</p></article>
     </div>
     <div class="sources" aria-label="מקורות מסלול">
       <a href="https://www.tlvmarathon.co.il/Maps_en.aspx?Id=9274" target="_blank" rel="noopener noreferrer">מפות וקובץ GPX רשמיים</a>
@@ -89,40 +129,58 @@
     </div>
   </section>
   <section class="section" id="guide" aria-labelledby="guide-title">
-    <div class="head"><p class="kicker">03 / איך לבצע</p><h2 id="guide-title">קצבים, תדלוק ובחירת יעד</h2></div>
-    <div class="grid">
+    <div class="head">
+      <p class="kicker"><bdi>03</bdi><span>מדריך ריצה</span></p>
+      <h2 id="guide-title">קצבים, תדלוק והתאוששות</h2>
+      <p class="section-intro">מסגרת לביצוע האימונים ולבחירת יעד מציאותי ליום המרוץ.</p>
+    </div>
+    <div class="grid guide-grid">
       <article class="card">
-        <h3>קצב הוא טווח; המאמץ קובע</h3>
+        <p class="card-eyebrow">קצבים משוערים · דק׳/ק״מ במישור</p>
+        <h3>הקצב הוא טווח. המאמץ קובע.</h3>
         <dl class="paces">
-          <div class="pace"><dt>התאוששות</dt><dd><bdi>5:00–5:40</bdi> לק״מ או לאט יותר, מאמץ 2–3 מתוך 10.</dd></div>
-          <div class="pace"><dt>קל / ארוך קל</dt><dd>קל <bdi>4:40–5:25</bdi>; ארוך קל <bdi>4:45–5:25</bdi> במישור. מאמץ 2–4; אפשר לדבר במשפטים.</dd></div>
-          <div class="pace"><dt>יציב</dt><dd><bdi>4:20–4:40</bdi>, מאמץ 4–5; לא הופכים את זה לסף.</dd></div>
-          <div class="pace"><dt>מרתון</dt><dd>כרגע <bdi>4:02–4:12</bdi> במישור, מאמץ 5–6 בתחילת קטע. רק אם מבחן 10 ק״מ תומך בכך, נסה <bdi>3:55–4:00</bdi> בחזרה של שבוע 9. בעלייה וברוח, המאמץ קודם.</dd></div>
-          <div class="pace"><dt>סף</dt><dd><bdi>3:48–3:58</bdi> כטווח פתיחה על כביש, מאמץ 7–8; החזרה האחרונה דומה לראשונה. אם לא, האט. התאוששות בריצה קלה.</dd></div>
+          <div class="pace"><dt>התאוששות</dt><dd><strong><bdi>5:00–5:40</bdi></strong><span>או לאט יותר. מאמץ <bdi>2–3</bdi> מתוך 10.</span></dd></div>
+          <div class="pace"><dt>ריצה קלה</dt><dd><strong><bdi>4:40–5:25</bdi></strong><span>בארוכה קלה: <bdi>4:45–5:25</bdi>. מאמץ <bdi>2–4</bdi>; אפשר לדבר במשפטים.</span></dd></div>
+          <div class="pace"><dt>קצב יציב</dt><dd><strong><bdi>4:20–4:40</bdi></strong><span>מאמץ <bdi>4–5</bdi>. אין צורך להגיע למאמץ סף.</span></dd></div>
+          <div class="pace"><dt>מאמץ מרתון</dt><dd><strong><bdi>4:02–4:12</bdi> בשלב זה</strong><span>מאמץ <bdi>5–6</bdi> בתחילת המקטע. רק אם מבחן 10 ק״מ תומך בכך, נסה <bdi>3:55–4:00</bdi> בחזרה בשבוע 9.</span></dd></div>
+          <div class="pace"><dt>סף</dt><dd><strong><bdi>3:48–3:58</bdi></strong><span>מאמץ <bdi>7–8</bdi>. שמור על חזרות אחידות; אם האחרונה קשה משמעותית מהראשונה, האט. ההתאוששות בריצה קלה.</span></dd></div>
         </dl>
-        <p class="skip">החימום, ההתאוששות והשחרור מפורטים בכרטיסי האימון. התאוששות ״בין חזרות״ היא רק בין החזרות; מהחזרה האחרונה עוברים לשחרור. האצות הן מהירות ונינוחות, לא ספרינט. בעליות חזור בירידה בריצה קלה.</p>
+        <p class="footnote">החימום והשחרור כלולים במרחק האימון. התאוששות בין חזרות מתבצעת רק ביניהן — לאחר האחרונה עוברים לשחרור. האצות הן מהירות ונינוחות, לא ספרינט. באימון עליות חוזרים בירידה בריצה קלה.</p>
       </article>
       <article class="card">
-        <h3>שני מבחנים לפני התחייבות ל־<bdi>2:45</bdi></h3>
-        <p><strong>שישי 15.1 · 10 ק״מ:</strong> מסלול שטוח ומדוד ככל האפשר. תוצאה סביב <bdi>35:45–36:00</bdi> בתנאים סבירים תומכת ביעד א׳, אבל לא מספיקה לבדה. זו נקודת ייחוס, לא קו חד.</p>
-        <p><strong>שישי 5.2 · חזרת מרתון:</strong> 34 ק״מ עם 2×8 ק״מ במאמץ מרתון, או 32 ק״מ עם 2×7. בשתיהן המקטע השני מתחיל אחרי 24 ק״מ וכולל עלייה. אם מבחן ה־10 ק״מ תומך, בדוק אם קצב היעד בקטעים שטוחים מרגיש נשלט, אם המאמץ נשאר עקבי בבלוק השני, ואם אתה חוזר לקל בתוך 48 שעות בלי כבדות חריגה.</p>
-        <p><strong>בחירת יעד:</strong> אם שני המבחנים חיוביים ומזג האוויר סביר, יעד א׳ הוא <bdi>2:45</bdi> (חצי סביב <bdi>1:22:30</bdi>, לא מהר בכוח). אם אחד המבחנים לא תומך, התחל לפי המאמץ שהוחזק בחזרה, לא לפי השיא ההיסטורי. לדוגמה, <bdi>4:08–4:15</bdi> לק״מ הוא כ־<bdi>2:54–2:59</bdi>; זה יעד ב׳ רק אם הקצב הרגיש נשלט.</p>
+        <p class="card-eyebrow">שני מבחנים לבחירת יעד</p>
+        <h3>להחליט לפי הכושר, לא רק לפי השעון</h3>
+        <div class="checkpoint"><p class="checkpoint-date">שישי · <bdi>15.1</bdi></p><h4>מבחן 10 ק״מ בכביש</h4><p>בחר מסלול שטוח ומדוד ככל האפשר. תוצאה סביב <bdi>35:45–36:00</bdi> בתנאים סבירים תומכת ביעד א׳, אך אינה מספיקה לבדה. זהו טווח ייחוס, לא תנאי חד־משמעי.</p></div>
+        <div class="checkpoint"><p class="checkpoint-date">שישי · <bdi>5.2</bdi></p><h4>חזרת המרתון</h4><p>34 ק״מ עם <bdi>2×8</bdi> ק״מ במאמץ מרתון, או 32 ק״מ עם <bdi>2×7</bdi>. בשתי הגרסאות המקטע השני מתחיל בק״מ 24 וכולל עלייה. חפש מאמץ נשלט ועקבי, וחזרה לריצה קלה רגילה בתוך 48 שעות ללא כבדות חריגה.</p></div>
+        <div class="note"><h4>בחירת קצב הזינוק</h4><p>אם שני המבחנים תומכים ומזג האוויר מתאים, יעד א׳ הוא <bdi>2:45</bdi>, עם חצי סביב <bdi>1:22:30</bdi>. אחרת בחר בקצב שהרגיש נשלט בחזרה. לדוגמה, <bdi>4:08–4:15</bdi> לק״מ משקף כ־<bdi>2:54–2:59</bdi>; יעד ב׳ מתאים רק אם גם המאמץ הזה היה נוח לשליטה.</p></div>
       </article>
       <article class="card">
-        <h3>תדלוק בפועל</h3>
-        <p>בריצות של 90 דקות ומעלה, התחל מוקדם ותרגל בהדרגה כ־60 גרם פחמימה לשעה. אפשר לעלות לכ־70–80 גרם לשעה רק אם זה נוסה ונוח לך. לדוגמה, ג׳ל עם 25 גרם בערך כל 25 דקות נותן 60 גרם לשעה; קח עם מים לפי הוראות היצרן, וספור גם את הפחמימות שבמשקה.</p>
-        <p>תרגל בשבועות 5, 7, 8 ו־9 ארוחת בוקר, נעליים ותזמון ג׳לים. שתה לפי צמא, מזג האוויר ומה שבדקת באימונים; לא מנסים מוצר חדש ביום המרוץ. בדוק שוב את לו״ז הזינוק ומיקום תחנות המים סמוך לאירוע.</p>
+        <p class="card-eyebrow">מתרגלים באימונים</p>
+        <h3>תדלוק ושתייה</h3>
+        <ul class="copy-list">
+          <li>בריצות של 90 דקות ומעלה התחל לתדלק מוקדם, ותרגל בהדרגה כ־60 גרם פחמימה לשעה.</li>
+          <li>אפשר להתקדם ל־<bdi>70–80</bdi> גרם לשעה רק לאחר תרגול מוצלח וללא אי־נוחות.</li>
+          <li>ג׳ל של 25 גרם בכל 25 דקות מספק כ־60 גרם לשעה. הוסף מים לפי הוראות היצרן, וספור גם את הפחמימות שבמשקה.</li>
+          <li>שתה לפי צמא, מזג האוויר והניסיון מהאימונים. אין לנסות מוצר חדש ביום המרוץ.</li>
+        </ul>
+        <p class="footnote">בשבועות 5, 7, 8 ו־9 תרגל גם ארוחת בוקר, נעליים ותזמון ג׳לים. סמוך לאירוע בדוק שוב את שעת הזינוק ואת מיקום תחנות המים.</p>
       </article>
       <article class="card">
-        <h3>מתי לקצר או לוותר</h3>
-        <p>אם יש שני בקרים רצופים של כבדות חריגה, שינה גרועה או מאמץ גבוה בריצה שבדרך כלל קלה, החלף את האיכות בריצה קלה וקצר את הנפח ב־10–20%. מאריכים רק אחרי שהמרחק הקודם עבר היטב. אם לא סיימת את המקטע הקודם במאמץ יציב והתאוששת כרגיל, אל תאריך את מקטעי המרתון. עצור סביב <bdi>2:50</bdi> שעות גם אם חסר מרחק; לא מאיצים כדי להשלים.</p>
-        <p>עלייה בכאב או שינוי בצעד הם סימן לעצור, לא מבחן אופי. כאב מתמשך או חוזר מצדיק בדיקה מקצועית. בשבוע המרוץ שני שיעורי הפילאטיס ב־09:00, אבל בעומס קל וללא תרגילים חדשים שעלולים להשאיר שרירים תפוסים.</p>
+        <p class="card-eyebrow">התאוששות היא חלק מהתוכנית</p>
+        <h3>מתי להפחית עומס</h3>
+        <ul class="copy-list">
+          <li>אחרי שני בקרים רצופים של כבדות חריגה, שינה ירודה או מאמץ לא רגיל בריצה קלה: החלף את אימון האיכות בריצה קלה והפחת <bdi>10–20%</bdi> מהנפח.</li>
+          <li>הארך את הריצה או את מקטעי המרתון רק אם האימון הקודם הסתיים במאמץ יציב וההתאוששות הייתה רגילה.</li>
+          <li>בארוכות עצור סביב <bdi>2:50</bdi> שעות, גם אם המרחק המתוכנן לא הושלם. אין להאיץ כדי להשלים אותו.</li>
+          <li>כאב שמתגבר או משנה את הצעד הוא סיבה לעצור. כאב מתמשך או חוזר מצדיק בדיקה מקצועית.</li>
+        </ul>
+        <p class="footnote">בשבוע המרוץ שיעורי הפילאטיס נשארים בראשון וברביעי ב־<bdi>09:00</bdi>, בעומס קל וללא תרגילים חדשים.</p>
       </article>
     </div>
     <div class="sources" aria-label="מקור לעקרונות אימון"><a href="https://www.pfitzingercoaching.com/marathonplans" target="_blank" rel="noopener noreferrer">פיצינגר · הדרגתיות בארוכות ושילוב מאמץ מרתון</a></div>
   </section>
 </main>
-<footer><div class="wrap">Created with Lumi ✦ · תוכנית אימונים ציבורית ללא היסטוריית פעילות אישית</div></footer>
-<script type="module" src="./assets/app.js?v=weekly-plan-2"></script>
+<footer><div class="wrap footer-content"><span>מרתון תל אביב 2027 · תוכנית ציבורית, ללא היסטוריית פעילות אישית</span><span dir="ltr">Created with Lumi ✦</span></div></footer>
+<script type="module" src="./assets/app.js?v=plan-polish-3"></script>
 </body>
 </html>
