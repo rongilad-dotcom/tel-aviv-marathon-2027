@@ -1,5 +1,5 @@
-import {heights, paceProfiles, weeks} from "./training-plan.js?v=plan-polish-3";
-import {shiftDay, israelDay, revisedRun} from "./plan-update.js?v=plan-polish-3";
+import {heights, paceProfiles, weeks} from "./training-plan.js?v=plan-polish-4";
+import {shiftDay, israelDay, revisedRun} from "./plan-update.js?v=plan-polish-4";
 
 const names = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 const times = ["06:30","06:45","06:30","06:30","06:45","07:15","07:30"];
@@ -41,17 +41,17 @@ function render(reductions) {
     return `
     <details class="week" id="week-${i}" ${i === jumpWeek ? "open" : "hidden"}>
       <summary>
-        <span class="counter">שבוע<bdi dir="ltr">${String(i+1).padStart(2,"0")}</bdi></span>
+        <span class="counter">שבוע <bdi dir="ltr">${String(i+1).padStart(2,"0")}</bdi></span>
         <span class="week-title">
           <strong>${formatText(week.title)}</strong>
           <span class="week-dates">${formatText(dates)}</span>
-          <span class="week-caption"><span class="friday-summary">${formatText(friday)}</span>${i === activeWeek ? '<span class="current-pill">השבוע הנוכחי</span>' : ""}</span>
+          <span class="week-caption"><span class="friday-summary">${formatText(friday)}</span> ${i === activeWeek ? '<span class="current-pill">השבוע הנוכחי</span>' : ""}</span>
         </span>
         <span class="week-total"><span class="vol-label">סה״כ מתוכנן</span><span class="vol"><bdi dir="ltr">${volume(total({days}))}</bdi> <small>ק״מ</small></span></span>
         <span class="chevron" aria-hidden="true">⌄</span>
       </summary>
       <div class="week-body">
-        <p class="week-focus"><strong>הדגש השבועי</strong>${formatText(week.focus)}</p>
+        <p class="week-focus"><strong>הדגש השבועי</strong> ${formatText(week.focus)}</p>
         <div class="days">${days.map(([km,kind,text,profile,splits],day) => {
           const time = kind === "rest" ? "ללא ריצה" : kind === "race" ? "07:15 · זינוק" : `${times[day]} · בוקר`;
           const paces = kind === "rest" ? [] : paceProfiles[profile || kind];
@@ -67,7 +67,7 @@ function render(reductions) {
               <p class="run-time">${formatText(time)}</p>
             </div>
             <div class="day-main">
-              <div class="day-tags"><span class="session-kind">${formatText(workoutLabels[profile || kind])}</span>${isToday ? '<span class="today-label">היום</span>' : ""}</div>
+              <div class="day-tags"><span class="session-kind">${formatText(workoutLabels[profile || kind])}</span> ${isToday ? '<span class="today-label">היום</span>' : ""}</div>
               <p class="session">${formatText(text)}</p>${splits ?? ""}
               ${changed ? `<p class="adjusted">הותאם לפי Garmin · במקור <bdi dir="ltr">${distance(week.days[day][0])}</bdi> ק״מ</p>` : ""}
             </div>
