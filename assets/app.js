@@ -1,4 +1,5 @@
 import {heights, paceProfiles, weeks} from "./training-plan.js";
+import {shiftDay, israelDay, revisedRun} from "./plan-update.js";
 
 const names = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 const times = ["06:30","06:45","06:30","06:30","06:45","07:15","07:30"];
@@ -13,50 +14,69 @@ const dateAt = (start, delta) => {
 const shortDate = date => `${date.getUTCDate()}.${date.getUTCMonth()+1}`;
 const dateKey = date => date.toISOString().slice(0,10);
 const span = week => `${shortDate(dateAt(week.start,0))}–${shortDate(dateAt(week.start,week.days.length-1))}`;
-const israelDate = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Jerusalem",year:"numeric",month:"2-digit",day:"2-digit"});
-const localDay = instant => israelDate.format(instant).split("/").reverse().join("-");
-const todayKey = localDay(new Date());
+const todayKey = israelDay(new Date());
 const activeWeek = weeks.findIndex(week => week.start <= todayKey && dateAt(week.start,week.days.length-1).toISOString().slice(0,10) >= todayKey);
 const jumpWeek = activeWeek >= 0 ? activeWeek : todayKey < weeks[0].start ? 0 : weeks.length-1;
 const root = document.getElementById("weeks");
+function render(reductions) {
 root.innerHTML = weeks.map((week,i) => {
+  const days = week.days.map((original,day) => revisedRun(original, day, reductions[shiftDay(week.start,day)]));
   return `
-  <details class="week" id="week-${i}" ${i === jumpWeek ? "open" : ""}>
-    <summary><span class="counter">ש׳ ${i+1}</span><span class="week-title"><strong>${week.title}</strong><small><bdi>${span(week)}</bdi>${i === activeWeek ? " · השבוע הנוכחי" : ""}</small><small class="friday-summary">שישי · <bdi>${volume(week.days[5][0])}</bdi> ק״מ</small></span><span class="vol"><bdi>${volume(total(week))}</bdi> ק״מ</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+  <details class="week" id="week-${i}" ${i === jumpWeek ? "open" : "hidden"}>
+    <summary><span class="counter">ש׳ ${i+1}</span><span class="week-title"><strong>${week.title}</strong><small><bdi>${span(week)}</bdi>${i === activeWeek ? " · השבוע הנוכחי" : ""}</small><small class="friday-summary">שישי · <bdi>${volume(days[5][0])}</bdi> ק״מ</small></span><span class="vol"><bdi>${volume(total({days}))}</bdi> ק״מ</span><span class="chevron" aria-hidden="true">⌄</span></summary>
     <div class="week-body">
       <p class="muted">${week.focus}</p>
-      <div class="days">${week.days.map(([km,kind,text,profile,splits],day) => {
+      <div class="days">${days.map(([km,kind,text,profile,splits],day) => {
         const time = kind === "rest" ? "ללא ריצה" : kind === "race" ? "07:15 · זינוק" : `${times[day]} · בוקר`;
         const paces = kind === "rest" ? [] : paceProfiles[profile || kind];
         const date = dateAt(week.start,day);
-        return `<article class="day ${kind}${day === 5 ? " friday" : ""}" data-day="${dateKey(date)}"><h3>${names[day]} <small><bdi>${shortDate(date)}</bdi></small></h3>
+        const isToday = dateKey(date) === todayKey;
+        const changed = week.days[day][0] !== km;
+        return `<article class="day ${kind}${day === 5 ? " friday" : ""}" data-day="${dateKey(date)}"${isToday ? ' aria-current="date"' : ""}><h3>${names[day]} <small><bdi>${shortDate(date)}</bdi>${isToday ? " · היום" : ""}</small></h3>
           <p class="run-km"><bdi>${distance(km)}</bdi> <small>ק״מ</small></p><p class="run-time">${time}</p><p class="session">${text}</p>${splits ?? ""}
+          ${changed ? `<p class="adjusted">הותאם לפי Garmin · במקור ${distance(week.days[day][0])} ק״מ</p>` : ""}
           ${paces.length ? `<div class="day-paces">${paces.map(([label,pace]) => `<div>${label}: ${/\d:\d{2}/.test(pace) ? `<bdi>${pace}</bdi>` : pace}</div>`).join("")}</div>` : ""}
           ${day === 0 || day === 3 ? `<p class="pilates">פילאטיס <bdi>09:00</bdi>${i === weeks.length-1 ? " · קל" : ""}</p>` : ""}</article>`;
       }).join("")}</div>
     </div>
   </details>`;
 }).join("");
+}
+render({});
 document.getElementById("peak").textContent = `${Math.max(...weeks.map(total))} ק״מ`;
-const panels = Array.from(root.querySelectorAll(":scope > details"));
-const setOpen = state => panels.forEach(panel => panel.open = state);
+const panels = root.children;
+const picker = document.getElementById("week-select");
+const previous = document.getElementById("previous-week");
+const next = document.getElementById("next-week");
+weeks.forEach((week,i) => picker.add(new Option(`שבוע ${i+1} · ${span(week)}`, String(i))));
+function showWeek(i) {
+  picker.value = String(i);
+  previous.disabled = i === 0;
+  next.disabled = i === weeks.length-1;
+  Array.from(panels).forEach((panel,j) => {panel.hidden = i !== j; panel.open = i === j;});
+}
+showWeek(jumpWeek);
+picker.onchange = () => showWeek(Number(picker.value));
+previous.onclick = () => showWeek(Number(picker.value)-1);
+next.onclick = () => showWeek(Number(picker.value)+1);
+const setOpen = state => Array.from(panels).forEach(panel => {panel.hidden = false; panel.open = state;});
 document.getElementById("all-weeks").addEventListener("click", () => setOpen(true));
 document.getElementById("close-weeks").addEventListener("click", () => setOpen(false));
 const currentButton = document.getElementById("current-week");
 if (activeWeek < 0) currentButton.textContent = jumpWeek === 0 ? "לתחילת התוכנית" : "לשבוע המרוץ";
 currentButton.addEventListener("click", () => {
   const panel = panels[jumpWeek];
-  panel.open = true;
+  showWeek(jumpWeek);
   panel.querySelector("summary").focus({preventScroll:true});
   panel.scrollIntoView({block:"start"});
 });
 let printState;
 window.addEventListener("beforeprint", () => {
-  printState = panels.map(panel => panel.open);
+  printState = Array.from(panels,panel => [panel.open,panel.hidden]);
   setOpen(true);
 });
 window.addEventListener("afterprint", () => {
-  if (printState) panels.forEach((panel,i) => panel.open = printState[i]);
+  if (printState) Array.from(panels).forEach((panel,i) => [panel.open,panel.hidden] = printState[i]);
   printState = undefined;
 });
 document.getElementById("print-plan").addEventListener("click", () => window.print());
@@ -72,15 +92,37 @@ theme.addEventListener("click", () => {
   rootElement.dataset.theme = isDark() ? "light" : "dark";
   updateThemeLabel();
 });
-appearance.addEventListener("change", updateThemeLabel);
+if (appearance.addEventListener) appearance.addEventListener("change", updateThemeLabel);
+else appearance.addListener(updateThemeLabel);
 updateThemeLabel();
-const reveal = new IntersectionObserver(entries => {
-  entries.filter(entry => entry.isIntersecting).forEach(entry => {
-    entry.target.classList.add("rise");
-    reveal.unobserve(entry.target);
-  });
-},{threshold:0.12});
-document.querySelectorAll("main .card").forEach(card => reveal.observe(card));
+async function loadUpdate() {
+  const status = document.getElementById("adapt-status");
+  status.textContent = "מוצגת תוכנית הבסיס · בודק עדכון…";
+  try {
+    // GitHub does not rebuild branch-based Pages for commits made by GITHUB_TOKEN.
+    const response = await fetch("https://raw.githubusercontent.com/rongilad-dotcom/tel-aviv-marathon-2027/main/assets/plan-update.json",{cache:"no-store",credentials:"omit"});
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const {asOf, days} = await response.json();
+    if (asOf === null) {
+      status.textContent = "תוכנית בסיס · עדכון Garmin ראשון עדיין לא פורסם.";
+      return;
+    }
+    if (typeof asOf !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(asOf) || asOf > todayKey ||
+        !days || typeof days !== "object" || Array.isArray(days) ||
+        !Object.entries(days).every(([date,km]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= asOf && date <= shiftDay(asOf,7) && Number.isInteger(km) && km >= 0)) {
+      throw new Error("Invalid plan update");
+    }
+    const state = Array.from(panels,p => [p.open,p.hidden]);
+    render(days);
+    Array.from(panels).forEach((p,i) => [p.open,p.hidden] = state[i]);
+    const label = asOf < shiftDay(todayKey,-1) ? "העדכון אינו עדכני" : Object.keys(days).length ? "פורסמו התאמות" : "אין שינוי בתוכנית";
+    status.textContent = `Garmin · ${label} · ${asOf}`;
+  } catch (error) {
+    console.error("Public plan update unavailable", error);
+    status.textContent = "מוצגת תוכנית הבסיס · לא ניתן לטעון את העדכון האחרון.";
+  }
+}
+loadUpdate();
 const svgNS = "http://www.w3.org/2000/svg";
 const draw = (parent,tag,attributes,text) => {
   const node = document.createElementNS(svgNS,tag);

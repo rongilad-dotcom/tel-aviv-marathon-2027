@@ -1,0 +1,34 @@
+name: Refresh training plan
+on:
+  workflow_dispatch:
+  schedule:
+    # 20:00 Asia/Jerusalem for the full December-February training block.
+    - cron: '0 18 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: training-plan-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Refresh prescriptions
+        env:
+          GARMIN_API_KEY: ${{ secrets.GARMIN_API_KEY }}
+        run: node scripts/refresh.mjs
+      - name: Publish prescriptions only
+        run: |
+          if ! git diff --quiet -- assets/plan-update.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- assets/plan-update.json
+            git commit -m 'Update public training prescriptions'
+            git push origin HEAD:main
+          fi

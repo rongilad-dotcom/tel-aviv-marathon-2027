@@ -7,4 +7,12 @@ The public 12-week plan is hosted on GitHub Pages from `main` at the repository 
 - `assets/training-plan.js` contains the schedule, pace profiles, and course elevation data.
 - `assets/app.js` renders the plan and charts and handles page interactions.
 
-The public site does not connect to Garmin. Keep activity history, credentials, and sync output out of this repository and its Pages deployment.
+Open [the weekly plan](https://rongilad-dotcom.github.io/tel-aviv-marathon-2027/#plan) directly in Safari or any browser. No Scriptable install or key is required to view it.
+
+### Daily Garmin refresh
+
+In the repository's **Settings → Secrets and variables → Actions**, add the repository secret `GARMIN_API_KEY`. Do not use Deploy keys, a repository variable, or a file. Under **Actions → Refresh training plan**, use **Run workflow** for an immediate refresh. Scheduled runs are requested for 20:00 Israel time (18:00 UTC during this training block); GitHub may start them late.
+
+`scripts/refresh.mjs` reads the previous 14 completed days on the runner, compares running volume with the baseline and applies the existing reduction-only rules to the coming week. Race week is protected. The **only** published output (`assets/plan-update.json`) is the refresh date and any revised workout distances keyed by planned date. Neither raw activity history, the reason containing actual mileage, nor credentials are written to the repository, artifacts, or logs. This does not edit workouts on the watch.
+
+The browser reads the latest public JSON directly from GitHub, since commits made with `GITHUB_TOKEN` don't trigger a branch-based Pages rebuild. If a refresh fails, the previous publication stays in place; a stale date is labeled on the site. If GitHub's data file cannot be loaded, the page shows the baseline with a warning.

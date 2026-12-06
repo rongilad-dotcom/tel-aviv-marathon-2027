@@ -11,7 +11,7 @@
 <header class="top">
   <nav class="wrap nav" aria-label="ניווט באתר">
     <a class="brand" href="#top">תל אביב / 2027</a>
-    <a href="#course">מסלול</a><a href="#plan">תוכנית שבועית</a><a href="#guide">קצבים</a>
+    <a href="#plan">תוכנית שבועית</a><a href="#course">מסלול</a><a href="#guide">קצבים</a>
     <button class="theme" id="theme" type="button" aria-label="החלפת מצב תאורה">תצוגה</button>
   </nav>
 </header>
@@ -30,6 +30,36 @@
   </div>
 </div>
 <main class="wrap">
+  <section class="section" id="plan" aria-labelledby="plan-title">
+    <div class="head"><h2 id="plan-title">התוכנית השבועית</h2></div>
+    <p id="adapt-status" class="sync-status" role="status">טוען את תוכנית האימונים…</p>
+    <div class="week-picker">
+      <button id="previous-week" type="button">הקודם</button>
+      <select id="week-select" aria-label="בחירת שבוע"></select>
+      <button id="next-week" type="button">הבא</button>
+    </div>
+    <div id="weeks" class="weeks"></div>
+    <noscript><p class="note caution">כדי להציג את פירוט השבועות יש להפעיל JavaScript בדפדפן.</p></noscript>
+    <div class="toolbar" aria-label="פעולות לתוכנית">
+      <button class="tool primary" id="current-week" type="button">לשבוע הנוכחי</button>
+      <button class="tool" id="all-weeks" type="button">פתיחת כל השבועות</button>
+      <button class="tool" id="close-weeks" type="button">סגירת כל השבועות</button>
+      <button class="tool" id="print-plan" type="button">הדפסה</button>
+    </div>
+    <details class="plan-extra"><summary>הנחיות ונפח שבועי</summary>
+      <p class="muted">הארוכה בשישי בבוקר, שבת להתאוששות, ופילאטיס בראשון וברביעי ב־09:00. הקצבים בכרטיסים הם בדקות לק״מ במישור; בעליות וברוח המאמץ קודם. המרחק כולל חימום, התאוששות ושחרור.</p>
+      <p class="note plan-note"><strong>בתוכנית הבסיס: חמש ארוכות מעל 30 ק״מ, לא כולל המרוץ.</strong> ב־29.1 אפשר להאריך את ה־34 ל־35 ק״מ קלים רק לאחר התאוששות טובה ובלי להוסיף לנפח השבועי. בחזרת המרתון ב־5.2 יש גרסאות של 32 ו־34 ק״מ; בשתיהן המקטע השני מתחיל אחרי 24 ק״מ וכולל עלייה. טווחי הקילומטרים בכרטיסים נמדדים מתחילת הריצה. 124 ק״מ הוא שיא מתוכנן, לא מכסת חובה.</p>
+      <article class="card">
+        <h3>נפח שבועי בתוכנית הבסיס · ק״מ</h3>
+        <figure class="figure">
+          <svg id="volume-chart" viewBox="0 0 720 167" role="img" aria-labelledby="vol-title vol-desc" dir="ltr">
+            <title id="vol-title">גרף נפח הריצה לפי שבוע</title><desc id="vol-desc">שיא של 124 ק״מ בשבוע 8. בשבוע 12 יש 30 ק״מ לפני המרתון, והעמודה כוללת גם את המרתון.</desc>
+          </svg>
+          <figcaption>שבועות 1–12. עמודת המרוץ כוללת 42.2 ק״מ במרתון ו־30 ק״מ לפניו.</figcaption>
+        </figure>
+      </article>
+    </details>
+  </section>
   <section class="section" id="course" aria-labelledby="course-title">
     <div class="head"><p class="kicker">01 / תוואי</p><h2 id="course-title">השיפוע מגיע כשהרגליים כבר עייפות</h2><p class="muted">מסלול כביש חופי ועירוני, עם גלים קטנים לאורך הדרך ועלייה בולטת בחלק המאוחר.</p></div>
     <article class="card">
@@ -51,27 +81,6 @@
       <a href="https://www.tlvmarathon.co.il/Categories.aspx?Id=9273" target="_blank" rel="noopener noreferrer">לו״ז וזינוק רשמיים</a>
       <a href="https://www.tlvmarathon.co.il/Content.aspx?Id=9275" target="_blank" rel="noopener noreferrer">אישור תאריך האירוע</a>
     </div>
-  </section>
-  <section class="section" id="plan" aria-labelledby="plan-title">
-    <div class="head"><p class="kicker">02 / ראשון עד שבת</p><h2 id="plan-title">התוכנית השבועית</h2><p class="muted">הארוכה בשישי בבוקר, שבת להתאוששות, ופילאטיס בראשון וברביעי ב־09:00. הקצבים בכל כרטיס הם בדקות לק״מ במישור; בעליות וברוח המאמץ קודם. המרחק כולל חימום, התאוששות ושחרור.</p></div>
-    <p class="note plan-note"><strong>בתוכנית הבסיס: חמש ארוכות מעל 30 ק״מ, לא כולל המרוץ.</strong> ב־29.1 אפשר להאריך את ה־34 ל־35 ק״מ קלים רק לאחר התאוששות טובה ובלי להוסיף לנפח השבועי. בחזרת המרתון ב־5.2 יש גרסאות של 32 ו־34 ק״מ; בשתיהן המקטע השני מתחיל אחרי 24 ק״מ וכולל עלייה. טווחי הקילומטרים בכרטיסים נמדדים מתחילת הריצה. 124 ק״מ הוא שיא מתוכנן, לא מכסת חובה.</p>
-    <article class="card">
-      <h3>נפח שבועי בתוכנית הבסיס · ק״מ</h3>
-      <figure class="figure">
-        <svg id="volume-chart" viewBox="0 0 720 167" role="img" aria-labelledby="vol-title vol-desc" dir="ltr">
-          <title id="vol-title">גרף נפח הריצה לפי שבוע</title><desc id="vol-desc">שיא של 124 ק״מ בשבוע 8. בשבוע 12 יש 30 ק״מ לפני המרתון, והעמודה כוללת גם את המרתון.</desc>
-        </svg>
-        <figcaption>שבועות 1–12. עמודת המרוץ כוללת 42.2 ק״מ במרתון ו־30 ק״מ לפניו.</figcaption>
-      </figure>
-    </article>
-    <div class="toolbar" aria-label="פתיחת שבועות">
-      <button class="tool primary" id="current-week" type="button">לשבוע הנוכחי</button>
-      <button class="tool" id="all-weeks" type="button">פתיחת כל השבועות</button>
-      <button class="tool" id="close-weeks" type="button">סגירת כל השבועות</button>
-      <button class="tool" id="print-plan" type="button">הדפסה</button>
-    </div>
-    <div id="weeks" class="weeks"></div>
-    <noscript><p class="note caution">כדי להציג את פירוט השבועות בקובץ המקומי יש להפעיל JavaScript בדפדפן.</p></noscript>
   </section>
   <section class="section" id="guide" aria-labelledby="guide-title">
     <div class="head"><p class="kicker">03 / איך לבצע</p><h2 id="guide-title">קצבים, תדלוק ובחירת יעד</h2></div>
@@ -107,7 +116,7 @@
     <div class="sources" aria-label="מקור לעקרונות אימון"><a href="https://www.pfitzingercoaching.com/marathonplans" target="_blank" rel="noopener noreferrer">פיצינגר · הדרגתיות בארוכות ושילוב מאמץ מרתון</a></div>
   </section>
 </main>
-<footer><div class="wrap">Created with Lumi ✦ · תוכנית אימונים · ללא סנכרון או מעקב</div></footer>
+<footer><div class="wrap">Created with Lumi ✦ · תוכנית אימונים ציבורית ללא היסטוריית פעילות אישית</div></footer>
 <script type="module" src="./assets/app.js"></script>
 </body>
 </html>
