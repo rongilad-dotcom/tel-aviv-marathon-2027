@@ -7,7 +7,7 @@ The public 12-week plan is hosted on GitHub Pages from `main` at the repository 
 - `assets/training-plan.js` contains the schedule, pace profiles, and course elevation data.
 - `assets/app.js` renders the plan and charts and handles page interactions.
 
-Open [the weekly plan](https://rongilad-dotcom.github.io/tel-aviv-marathon-2027/#plan) directly in Safari or any browser. No Scriptable install or key is required to view it.
+Open [the weekly plan](https://rongilad-dotcom.github.io/tel-aviv-marathon-2027/#plan) directly in Safari or any browser. No Scriptable install or key is required to view it. On iPhone, use Safari's **Share → Add to Home Screen** to open it full screen from its own TLV 2:45 icon.
 
 ### Daily Garmin refresh
 
