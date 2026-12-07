@@ -15,12 +15,22 @@ The page is ordered **01 Training plan → 02 Course → 03 Running guide**. The
 
 Use the week selector or Previous/Next buttons to navigate. The toolbar can return to the current week, show every workout, show just the weekly summaries, or print the full plan. The expandable guidance below the schedule explains the training rules and cloud updates. Weekly totals reflect published adjustments, while the volume chart explicitly shows the baseline.
 
+### Actual training
+
+From the first plan day (6 December 2026), each completed day shows what Garmin recorded: distance, time and average pace (and the number of runs for doubles), compared with the distance planned for that day. A day within 10% of its planned distance (or 0.5 km) counts as on plan. Each started week opens with a cumulative summary: kilometres done against those planned to date, the difference, the share of the weekly volume, run count, total time and average pace, plus the running total since the start of the plan. Today's run appears after the 20:00 refresh.
+
 When changing frontend assets, keep the version query in `index.html` and the module imports in `assets/app.js` aligned so returning Home Screen visitors receive compatible HTML, CSS and JavaScript.
 
 ### Daily Garmin refresh
 
-In the repository's **Settings → Secrets and variables → Actions**, add the repository secret `GARMIN_API_KEY`. Do not use Deploy keys, a repository variable, or a file. Under **Actions → Refresh training plan**, use **Run workflow** for an immediate refresh. Scheduled runs are requested for 20:00 Israel time (18:00 UTC during this training block); GitHub may start them late.
+In the repository's **Settings → Secrets and variables → Actions**, add the repository secret `GARMIN_API_KEY`. Do not use Deploy keys, a repository variable, or a file. Under **Actions → Refresh training plan**, use **Run workflow** for an immediate refresh. Scheduled runs are requested for 20:00 Israel time (18:00 UTC during this training block); GitHub may start them late. Pushing a change to the refresh script, the plan data or the workflow also runs a refresh.
 
-`scripts/refresh.mjs` reads the previous 14 completed days on the runner, compares running volume with the baseline and applies the existing reduction-only rules to the coming week. Race week is protected. The **only** published output (`assets/plan-update.json`) is the refresh date and any revised workout distances keyed by planned date. Neither raw activity history, the reason containing actual mileage, nor credentials are written to the repository, artifacts, or logs. This does not edit workouts on the watch.
+`scripts/refresh.mjs` reads running activities from the first plan day (or the previous 14 days, if earlier) through the moment of the refresh. It compares the previous seven completed days with the baseline and applies the existing reduction-only rules to the coming week; race week is protected, and prescriptions already shown for past days are kept so the site compares each day with the plan that applied then. The **only** published output (`assets/plan-update.json`) is:
+
+- `asOf` and `updatedAt`: the refresh date and time.
+- `days`: revised workout distances keyed by planned date.
+- `actual`: per-day running totals since the plan started — `km`, `sec` (timer time) and `runs`.
+
+The repository is public, so these daily totals are public. Activity names and IDs, start times, routes, heart rate, other activity types and credentials are never written to the repository, artifacts, or logs. This does not edit workouts on the watch.
 
 The browser reads the latest public JSON directly from GitHub, since commits made with `GITHUB_TOKEN` don't trigger a branch-based Pages rebuild. If a refresh fails, the previous publication stays in place; a stale date is labeled on the site. If GitHub's data file cannot be loaded, the page shows the baseline with a warning.

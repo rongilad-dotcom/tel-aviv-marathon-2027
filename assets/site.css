@@ -136,7 +136,7 @@ main { padding-block: 2.2rem 3.5rem; }
 .run-km small { font-size: .73rem; font-weight: 500; }
 .run-time { color: var(--muted); font-size: .78rem; }
 .day-main { min-width: 0; }
-.day-main:last-child { grid-column: 2 / -1; }
+.day-main.wide { grid-column: 2 / -1; }
 .day-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: .55rem; }
 .session-kind, .today-label { display: inline-block; padding: .15rem .55rem; border-radius: .4rem; background: var(--soft); color: var(--accent); font-size: .73rem; font-weight: 650; }
 .day.easy .session-kind, .day.recovery .session-kind { background: var(--bg); color: var(--muted); }
@@ -153,6 +153,36 @@ main { padding-block: 2.2rem 3.5rem; }
 .pilates { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid var(--line); color: var(--accent); font-size: .8rem; }
 .pilates:first-child { margin: 0; padding: 0; border: 0; }
 .adjusted { margin-top: .6rem; color: var(--accent); font-size: .76rem; font-weight: 600; }
+.day-actual { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .9rem; padding: .65rem .9rem; border: 1px solid var(--line); border-inline-start: 3px solid var(--accent); border-radius: .6rem; background: var(--bg); font-size: .82rem; }
+.day.race .day-actual { background: var(--paper); }
+.day-actual:is([data-status="over"], [data-status="under"], [data-status="missed"], [data-status="extra"]) { border-inline-start-color: var(--amber); }
+.day-actual[data-status="pending"] { border-style: dashed; border-inline-start-style: solid; border-inline-start-color: var(--line); background: transparent; }
+.actual-label { color: var(--muted); font-size: .72rem; font-weight: 700; }
+.actual-km { font-size: 1.15rem; line-height: 1.3; font-weight: 750; }
+.actual-km small, .actual-stats small { font-size: .7rem; font-weight: 500; }
+.actual-status { padding: .08rem .5rem; border-radius: .35rem; background: var(--soft); color: var(--accent); font-size: .74rem; font-weight: 650; }
+.day-actual:is([data-status="over"], [data-status="under"], [data-status="missed"], [data-status="extra"]) .actual-status { background: var(--amber-bg); color: var(--amber); }
+.day-actual[data-status="pending"] .actual-status { padding: 0; background: none; color: var(--muted); font-weight: 500; }
+.actual-total { margin-inline-start: auto; color: var(--muted); font-size: .74rem; }
+.actual-stats bdi, .actual-total bdi, .actual-status bdi, .progress-stats bdi, .progress-sub bdi { white-space: nowrap; }
+.week-progress { margin-bottom: .85rem; padding: 1rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--paper); }
+.progress-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem 1rem; }
+.progress-head h3 { font-size: 1rem; }
+.progress-head p { color: var(--muted); font-size: .78rem; }
+.progress-bar { position: relative; height: .55rem; margin: .75rem 0 .9rem; border-radius: 99px; background: var(--soft); }
+.progress-fill { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.progress-target { position: absolute; top: -.25rem; bottom: -.25rem; width: 2px; margin-inline-start: -1px; border-radius: 1px; background: var(--ink); }
+.progress-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin: 0; }
+.progress-stats > div { min-width: 0; padding: .65rem .75rem; border-radius: .55rem; background: var(--bg); }
+.progress-stats dt { color: var(--muted); font-size: .72rem; }
+.progress-stats dd { margin: 0; }
+.progress-stats strong { font-size: 1.35rem; line-height: 1.35; font-weight: 750; }
+.progress-stats small { font-size: .72rem; }
+.progress-sub { color: var(--muted); font-size: .74rem; line-height: 1.5; }
+.week-progress[data-status="done"] .progress-verdict { color: var(--accent); font-weight: 650; }
+.week-progress:is([data-status="over"], [data-status="under"], [data-status="missed"]) .progress-verdict { color: var(--amber); font-weight: 650; }
+.progress-note { margin-top: .75rem; color: var(--muted); font-size: .76rem; }
+.vol-done { display: block; color: var(--accent); font-size: .72rem; font-weight: 650; white-space: nowrap; }
 .split-plan { margin-top: .8rem; font-size: .8rem; line-height: 1.5; }
 .split-plan > strong { color: var(--muted); font-size: .77rem; }
 .split-plan ul { margin: .35rem 0 0; padding: 0; list-style: none; }
@@ -219,6 +249,7 @@ footer { padding: 1.4rem 0; border-top: 1px solid var(--line); color: var(--mute
   .day-meta { grid-row: 1 / span 2; }
   .day-targets { grid-column: 2; }
   .day-paces > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .progress-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 590px) {
   html { scroll-padding-top: 6.9rem; }
@@ -256,7 +287,7 @@ footer { padding: 1.4rem 0; border-top: 1px solid var(--line); color: var(--mute
   .week-title strong { font-size: .98rem; }
   .week-dates { font-size: .74rem; }
   .week-total { grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; text-align: start; }
-  .vol-label, .vol { display: inline; }
+  .vol-label, .vol, .vol-done { display: inline; }
   .vol { font-size: 1.05rem; }
   .chevron { grid-column: 3; grid-row: 1 / span 2; }
   .week-body { padding: .6rem; }
@@ -269,6 +300,12 @@ footer { padding: 1.4rem 0; border-top: 1px solid var(--line); color: var(--mute
   .run-km { grid-column: 2; grid-row: 1 / span 2; margin: 0; font-size: 1.65rem; }
   .run-time { grid-column: 1; grid-row: 2; }
   .day-targets { margin-top: .8rem; padding: .75rem; }
+  .day-actual { margin-top: .8rem; padding: .65rem .75rem; }
+  .actual-total { flex-basis: 100%; margin: 0; }
+  .week-progress { margin-bottom: .6rem; padding: .8rem; }
+  .progress-stats { gap: .45rem; }
+  .progress-stats > div { padding: .6rem; }
+  .progress-stats strong { font-size: 1.2rem; }
   .session { font-size: .92rem; }
   .extra-content { padding: .65rem; gap: .75rem; }
   .plan-extra > summary { padding: .95rem; font-size: .84rem; }
@@ -298,5 +335,6 @@ footer { padding: 1.4rem 0; border-top: 1px solid var(--line); color: var(--mute
   .day-when h3 { display: block; }
   .run-km { margin: .4rem 0; }
   .day-targets { grid-column: 3; margin: 0; }
+  .day-actual, .week-progress { break-inside: avoid; }
   .session, .day-paces { font-size: .8rem; }
 }
