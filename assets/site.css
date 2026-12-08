@@ -85,6 +85,7 @@ main { padding-block: 2.2rem 3.5rem; }
 .kicker bdi { display: inline-grid; place-items: center; min-width: 1.9rem; min-height: 1.6rem; border-radius: .35rem; background: var(--soft); }
 .section-intro { color: var(--muted); font-size: .94rem; }
 .sync-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem 1rem; padding: .8rem 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: .75rem; }
+.sync-lines { display: grid; gap: .3rem; min-width: 0; }
 .sync-status { font-size: .81rem; }
 .sync-status::before { content: ""; display: inline-block; width: .48rem; height: .48rem; margin-inline-end: .5rem; border-radius: 50%; background: var(--accent); vertical-align: middle; }
 .sync-status[data-state="loading"]::before { background: var(--muted); }

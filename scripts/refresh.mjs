@@ -1,7 +1,8 @@
 import {readFile, writeFile} from "node:fs/promises";
 import {pathToFileURL} from "node:url";
-import {weeks} from "../assets/training-plan.js";
+import {paceProfiles, weeks} from "../assets/training-plan.js";
 import {israelDay, isPilatesDay, shiftDay} from "../assets/plan-update.js";
+import {validateCoachPlan} from "../assets/coach-plan.js";
 
 const planStart = weeks[0].start;
 const plannedPilates = new Set(weeks.flatMap(week => week.days.flatMap((_,d) => isPilatesDay(d) ? [shiftDay(week.start,d)] : [])));
@@ -24,15 +25,19 @@ export function summarize(runs, today) {
   }));
 }
 
-export function prescribe(today, runs, previous = {}) {
+// Dates changed by the AI review are measured against the AI distance and are not reduced again here.
+export function prescribe(today, runs, previous = {}, coach = {}) {
   const days = {};
   // Keep prescriptions already shown, so completed days are compared with the plan that applied then.
   for (const [day,km] of Object.entries(previous)) if (day >= planStart && day <= today) days[day] = km;
   const seven = shiftDay(today,-7), fortnight = shiftDay(today,-14);
   const horizon = shiftDay(today,7);
-  const sessions = weeks.flatMap((week,i) => week.days.map(([km],d) => ({
-    day:shiftDay(week.start,d), km, long:d === 5 && km >= 23, fixed:i === weeks.length-1
-  })));
+  const sessions = weeks.flatMap((week,i) => week.days.map(([baseline],d) => {
+    const day = shiftDay(week.start,d);
+    const coached = Object.hasOwn(coach,day);
+    const km = coached ? coach[day].km : baseline;
+    return {day, km, long:d === 5 && km >= 23, fixed:i === weeks.length-1 || coached};
+  }));
   const baseline = sessions.filter(s => s.day >= seven && s.day < today);
   if (baseline.length !== 7) return {asOf:today,days};
   const recent = runs.filter(run => run.date >= fortnight && run.date < today);
@@ -129,6 +134,17 @@ export async function fetchActivities(key,from,through,deadline) {
   throw new Error("Activity pagination limit reached.");
 }
 
+// A broken AI publication must not stop the daily totals; the site rejects the same file and shows a warning.
+async function readCoach(today) {
+  try {
+    const data = JSON.parse(await readFile(new URL("../assets/coach-plan.json",import.meta.url),"utf8"));
+    return validateCoachPlan(data,weeks,paceProfiles,today).changes;
+  } catch (error) {
+    if (error.code !== "ENOENT") console.warn(`::warning::AI plan changes ignored: ${error.message}`);
+    return {};
+  }
+}
+
 async function main() {
   const now = new Date();
   const today = israelDay(now);
@@ -143,7 +159,7 @@ async function main() {
   const output = new URL("../assets/plan-update.json",import.meta.url);
   const previous = JSON.parse(await readFile(output,"utf8"));
   const update = {
-    ...prescribe(today,runs,previous.days),
+    ...prescribe(today,runs,previous.days,await readCoach(today)),
     updatedAt:now.toISOString().replace(/\.\d+Z$/,"Z"),
     actual:summarize(runs,today),
     pilates

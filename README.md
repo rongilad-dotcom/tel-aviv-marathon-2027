@@ -5,6 +5,7 @@ The public 12-week plan is hosted on GitHub Pages from `main` at the repository 
 - `index.html` contains the page markup and training guide.
 - `assets/site.css` contains the responsive layout and themes.
 - `assets/training-plan.js` contains the schedule, pace profiles, and course elevation data.
+- `assets/coach-plan.json` holds dated workout changes from the evening AI review; `assets/coach-plan.js` validates them.
 - `assets/app.js` renders the plan and charts and handles page interactions.
 
 Open [the weekly plan](https://rongilad-dotcom.github.io/tel-aviv-marathon-2027/#plan) directly in Safari or any browser. No Scriptable install or key is required to view it. On iPhone, use Safari's **Share → Add to Home Screen** to open it full screen from its own TLV 2:45 icon.
@@ -37,3 +38,20 @@ In the repository's **Settings → Secrets and variables → Actions**, add the 
 The repository is public, so these daily totals and Pilates attendance are public. Activity names and IDs, start times, routes, heart rate, other activity types and credentials are never written to the repository, artifacts, or logs. This does not edit workouts on the watch.
 
 The browser reads the latest public JSON directly from GitHub, since commits made with `GITHUB_TOKEN` don't trigger a branch-based Pages rebuild. Temporary Garmin failures (timeouts, dropped connections, rate limits and HTTP 5xx errors such as 504) are retried twice, after 15 and 45 seconds, within a six-minute limit for all Garmin requests; key, redirect and other permanent errors fail at once. If a refresh still fails, the previous publication stays in place; a stale date is labeled on the site. If GitHub's data file cannot be loaded, the page shows the baseline with a warning.
+
+### Evening AI review
+
+After the 20:00 refresh, a Lumi job reviews load, recovery and current fitness. When it changes upcoming workouts, it updates the same dates in the Garmin calendar and publishes them in `assets/coach-plan.json`:
+
+```json
+{"updatedAt":"2026-12-20T18:10:00Z","changes":{"2026-12-22":{"decidedOn":"2026-12-20","reason":"recovery","km":14,"kind":"easy","text":"ריצה קלה 14 ק״מ"}}}
+```
+
+- `reason` is one of `load`, `recovery` or `fitness`, shown as a general label. The detailed reasoning, HRV, sleep, readiness and other health indicators are never published.
+- `kind` is `easy`, `recovery`, `long`, `quality` or `rest`. `profile` must be a key of `paceProfiles` (required for `quality`). Optional `splits` are `[km, "easy"|"steady"|"marathon"]` pairs that add up to `km`; steady splits need the `finishSteady` profile, and marathon splits a profile with marathon-effort paces (`marathon`, `longMarathon`, `rehearsal`, `longChosen` or `chosen`).
+- Race day can't change. No week may exceed 150 km. Text is plain, at most 400 characters.
+- Entries for today and earlier are history and can't be edited or removed; every new or changed entry carries today's `decidedOn`.
+
+A published AI change takes precedence over the automatic reduction for its date. The cloud refresh compares recent running with the AI distances and doesn't reduce AI-set days again. The site marks changed workouts “עודכן בסקירת AI” with the decision date, reason and original workout. If the file is invalid, the site shows the plan without AI changes and a warning, and the refresh ignores it.
+
+Before committing a change, run `node scripts/check-coach-plan.mjs` (validates the file and lists the dates changed since `HEAD`) and `node --test scripts`. Pushing `coach-plan.json` triggers a refresh.

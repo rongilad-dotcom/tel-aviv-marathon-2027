@@ -8,6 +8,8 @@ on:
       - scripts/refresh.mjs
       - assets/training-plan.js
       - assets/plan-update.js
+      - assets/coach-plan.js
+      - assets/coach-plan.json
       - .github/workflows/refresh.yml
   schedule:
     # 20:00 Asia/Jerusalem for the full December-February training block.

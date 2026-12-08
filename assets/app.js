@@ -1,5 +1,6 @@
-import {heights, paceProfiles, weeks} from "./training-plan.js?v=pilates-1";
-import {shiftDay, israelDay, isPilatesDay, revisedRun} from "./plan-update.js?v=pilates-1";
+import {heights, paceProfiles, weeks} from "./training-plan.js?v=coach-1";
+import {shiftDay, israelDay, isPilatesDay, revisedRun} from "./plan-update.js?v=coach-1";
+import {coachEfforts, coachReasons, validateCoachPlan} from "./coach-plan.js?v=coach-1";
 
 const names = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 const times = ["06:30","06:45","06:30","06:30","06:45","07:15","07:30"];
@@ -53,6 +54,22 @@ const compare = (planned, done, allowance) => {
   return Math.abs(diff) <= Math.max(allowance, planned*.1) ? "done" : diff > 0 ? "over" : "under";
 };
 const actualTotals = (done,planned) => `<p class="actual-total">מצטבר השבוע · ${ltr(volume(done))} מתוך ${ltr(volume(planned))} ק״מ</p>`;
+// Same markup as the baseline split tables; distances and efforts are validated values from a fixed list.
+function coachSplits(splits) {
+  let start = 0;
+  const items = splits.map(([km,effort]) => {
+    const end = Math.round((start+km)*10)/10;
+    const item = `<li><span class="split-range">${ltr(`${volume(start)}–${volume(end)}`)} <small>ק״מ</small></span><span>${ltr(volume(km))} ק״מ ${coachEfforts[effort]}</span></li>`;
+    start = end;
+    return item;
+  }).join("");
+  return `<div class="split-plan"><strong>חלוקת המרחק · מתחילת הריצה</strong><ul role="list">${items}</ul></div>`;
+}
+const coachRun = ({km,kind,text,profile,splits}) => [km,kind,text,profile,splits && coachSplits(splits)];
+function coachNote(change, [km,kind,,profile]) {
+  const original = kind === "rest" ? workoutLabels.rest : `${ltr(distance(km))} ק״מ, ${workoutLabels[profile || kind]}`;
+  return `<p class="adjusted coach-change">עודכן בסקירת AI · ${ltr(shortDate(dateAt(change.decidedOn,0)))} · ${coachReasons[change.reason]} · במקור ${original}</p>`;
+}
 function pilatesStatus(key, update) {
   if (key > todayKey) return "מתוכנן";
   if (!update?.pilates || key > update.asOf) return "ממתין לסנכרון";
@@ -120,10 +137,14 @@ function weekProgress(keys, days, update, weekly, plan, i) {
     ${pending || i ? `<p class="progress-note">${[pending ? "הריצה של היום תיכלל אחרי העדכון של 20:00." : "", i ? `מתחילת התוכנית: ${ltr(volume(plan[0]))} מתוך ${ltr(volume(plan[1]))} ק״מ מתוכננים.` : ""].filter(Boolean).join(" ")}</p>` : ""}
   </section>`;
 }
-function render(reductions, update = null) {
+// AI review changes take precedence over the automatic Garmin reductions for the same date.
+function render(reductions, update = null, coach = {}) {
   const plan = [0,0];
   root.innerHTML = weeks.map((week,i) => {
-    const days = week.days.map((original,day) => revisedRun(original, day, reductions[shiftDay(week.start,day)]));
+    const days = week.days.map((original,day) => {
+      const key = shiftDay(week.start,day);
+      return Object.hasOwn(coach,key) ? coachRun(coach[key]) : revisedRun(original, day, reductions[key]);
+    });
     const keys = days.map((_,day) => shiftDay(week.start,day));
     const sums = [0,0];
     const cumulative = keys.map((key,day) => {
@@ -159,7 +180,8 @@ function render(reductions, update = null) {
           const date = dateAt(week.start,day);
           const key = keys[day];
           const isToday = key === todayKey;
-          const changed = week.days[day][0] !== km;
+          const change = Object.hasOwn(coach,key) ? coach[key] : null;
+          const changed = !change && week.days[day][0] !== km;
           const pilates = isPilatesDay(day);
           const targets = paces.length || pilates;
           return `<article class="day ${kind}${day === 5 ? " friday" : ""}" data-day="${key}" aria-labelledby="day-${key}"${isToday ? ' aria-current="date"' : ""}>
@@ -171,7 +193,7 @@ function render(reductions, update = null) {
             <div class="day-main${targets ? "" : " wide"}">
               <div class="day-tags"><span class="session-kind">${formatText(workoutLabels[profile || kind])}</span> ${isToday ? '<span class="today-label">היום</span>' : ""}</div>
               <p class="session">${formatText(text)}</p>${splits ?? ""}
-              ${changed ? `<p class="adjusted">הותאם לפי Garmin · במקור <bdi dir="ltr">${distance(week.days[day][0])}</bdi> ק״מ</p>` : ""}
+              ${changed ? `<p class="adjusted">הותאם לפי Garmin · במקור <bdi dir="ltr">${distance(week.days[day][0])}</bdi> ק״מ</p>` : ""}${change ? coachNote(change, week.days[day]) : ""}
             </div>
             ${targets ? `<div class="day-targets">
               ${paces.length ? `<p class="paces-heading">קצבים משוערים · דק׳/ק״מ</p><dl class="day-paces">${paces.map(([label,pace]) => `<div><dt>${formatText(label)}</dt><dd>${formatText(pace)}</dd></div>`).join("")}</dl>` : ""}
@@ -237,44 +259,76 @@ theme.addEventListener("click", () => {
 if (appearance.addEventListener) appearance.addEventListener("change", updateThemeLabel);
 else appearance.addListener(updateThemeLabel);
 updateThemeLabel();
+const raw = file => fetch(`https://raw.githubusercontent.com/rongilad-dotcom/tel-aviv-marathon-2027/main/assets/${file}`,{cache:"no-store",credentials:"omit"})
+  .then(response => {
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+  });
+function readUpdate({asOf, days, updatedAt, actual, pilates}) {
+  if (asOf === null) return null;
+  const isDay = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const isRecord = value => value && typeof value === "object" && !Array.isArray(value);
+  const isTotal = value => isRecord(value) && Number.isFinite(value.km) && value.km > 0 && value.km < 300 &&
+    Number.isInteger(value.runs) && value.runs > 0 && (value.sec === undefined || (Number.isInteger(value.sec) && value.sec > 0));
+  if (!isDay(asOf) || asOf > todayKey || !isRecord(days) ||
+      !Object.entries(days).every(([date,km]) => isDay(date) && date >= weeks[0].start && date <= shiftDay(asOf,7) && Number.isInteger(km) && km >= 0) ||
+      (updatedAt !== undefined && (typeof updatedAt !== "string" || Number.isNaN(Date.parse(updatedAt)) || israelDay(new Date(updatedAt)) !== asOf)) ||
+      (actual !== undefined && (!isRecord(actual) || !Object.entries(actual).every(([date,total]) => isDay(date) && date >= weeks[0].start && date <= asOf && isTotal(total)))) ||
+      (pilates !== undefined && (!Array.isArray(pilates) || !pilates.every(date => isDay(date) && date >= weeks[0].start && date <= asOf && isPilatesDay(dateAt(date,0).getUTCDay()))))) {
+    throw new Error("Invalid plan update");
+  }
+  return {asOf, days, updatedAt, actual, pilates};
+}
+function showCoach(result) {
+  const status = document.getElementById("coach-status");
+  if (result.status === "rejected") {
+    console.error("AI plan changes unavailable", result.reason);
+    status.dataset.state = "warning";
+    status.textContent = "לא ניתן לטעון את שינויי סקירת ה־AI. מוצגת התוכנית ללא שינויים אלה.";
+    return;
+  }
+  const {updatedAt, changes} = result.value;
+  const upcoming = Object.keys(changes).filter(date => date >= todayKey).sort();
+  status.dataset.state = "ready";
+  if (!upcoming.length) {
+    status.textContent = "סקירת AI · אין שינויים פתוחים באימונים הקרובים";
+    return;
+  }
+  const dates = upcoming.slice(0,4).map(date => ltr(shortDate(dateAt(date,0)))).join(", ") + (upcoming.length > 4 ? " ועוד" : "");
+  status.innerHTML = `סקירת AI · עודכנו אימונים: ${dates} · <time datetime="${updatedAt}">${formatText(updateTime.format(new Date(updatedAt)))}</time>`;
+}
 async function loadUpdate() {
   const status = document.getElementById("adapt-status");
   status.textContent = "מוצגת תוכנית הבסיס · בודק עדכון Garmin…";
   status.dataset.state = "loading";
-  try {
-    // GitHub does not rebuild branch-based Pages for commits made by GITHUB_TOKEN.
-    const response = await fetch("https://raw.githubusercontent.com/rongilad-dotcom/tel-aviv-marathon-2027/main/assets/plan-update.json",{cache:"no-store",credentials:"omit"});
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const {asOf, days, updatedAt, actual, pilates} = await response.json();
-    if (asOf === null) {
-      status.dataset.state = "warning";
-      status.textContent = "Garmin · ממתין לעדכון ראשון. מוצגת תוכנית הבסיס.";
-      return;
-    }
-    const isDay = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
-    const isRecord = value => value && typeof value === "object" && !Array.isArray(value);
-    const isTotal = value => isRecord(value) && Number.isFinite(value.km) && value.km > 0 && value.km < 300 &&
-      Number.isInteger(value.runs) && value.runs > 0 && (value.sec === undefined || (Number.isInteger(value.sec) && value.sec > 0));
-    if (!isDay(asOf) || asOf > todayKey || !isRecord(days) ||
-        !Object.entries(days).every(([date,km]) => isDay(date) && date >= weeks[0].start && date <= shiftDay(asOf,7) && Number.isInteger(km) && km >= 0) ||
-        (updatedAt !== undefined && (typeof updatedAt !== "string" || Number.isNaN(Date.parse(updatedAt)) || israelDay(new Date(updatedAt)) !== asOf)) ||
-        (actual !== undefined && (!isRecord(actual) || !Object.entries(actual).every(([date,total]) => isDay(date) && date >= weeks[0].start && date <= asOf && isTotal(total)))) ||
-        (pilates !== undefined && (!Array.isArray(pilates) || !pilates.every(date => isDay(date) && date >= weeks[0].start && date <= asOf && isPilatesDay(dateAt(date,0).getUTCDay()))))) {
-      throw new Error("Invalid plan update");
-    }
-    const state = Array.from(panels,p => [p.open,p.hidden]);
-    render(days, actual ? {asOf, updatedAt, actual, pilates:pilates === undefined ? null : new Set(pilates)} : null);
-    Array.from(panels).forEach((p,i) => [p.open,p.hidden] = state[i]);
-    const stale = asOf < shiftDay(todayKey,-1);
-    const label = stale ? "העדכון האחרון אינו עדכני" : Object.keys(days).some(date => date >= todayKey) ? "פורסמו התאמות לתוכנית" : "התוכנית נשארה ללא שינוי";
-    const when = updatedAt ? updateTime.format(new Date(updatedAt)) : updateDate.format(dateAt(asOf,0));
-    status.dataset.state = stale ? "warning" : "ready";
-    status.innerHTML = `Garmin · ${label} · <time datetime="${updatedAt ?? asOf}">${formatText(when)}</time>`;
-  } catch (error) {
-    console.error("Public plan update unavailable", error);
+  // GitHub does not rebuild branch-based Pages for commits made by GITHUB_TOKEN.
+  const [updated, coached] = await Promise.allSettled([
+    raw("plan-update.json").then(readUpdate),
+    raw("coach-plan.json").then(data => validateCoachPlan(data,weeks,paceProfiles,todayKey))
+  ]);
+  const plan = updated.status === "fulfilled" ? updated.value : null;
+  const state = Array.from(panels,p => [p.open,p.hidden]);
+  render(plan?.days ?? {}, plan?.actual ? {...plan, pilates:plan.pilates === undefined ? null : new Set(plan.pilates)} : null,
+    coached.status === "fulfilled" ? coached.value.changes : {});
+  Array.from(panels).forEach((p,i) => [p.open,p.hidden] = state[i]);
+  showCoach(coached);
+  if (updated.status === "rejected") {
+    console.error("Public plan update unavailable", updated.reason);
     status.dataset.state = "warning";
     status.textContent = "לא ניתן לטעון את עדכון Garmin. מוצגת תוכנית הבסיס, ללא ההתאמות האחרונות.";
+    return;
   }
+  if (!plan) {
+    status.dataset.state = "warning";
+    status.textContent = "Garmin · ממתין לעדכון ראשון. מוצגת תוכנית הבסיס.";
+    return;
+  }
+  const {asOf, days, updatedAt} = plan;
+  const stale = asOf < shiftDay(todayKey,-1);
+  const label = stale ? "העדכון האחרון אינו עדכני" : Object.keys(days).some(date => date >= todayKey) ? "פורסמו התאמות לתוכנית" : "התוכנית נשארה ללא שינוי";
+  const when = updatedAt ? updateTime.format(new Date(updatedAt)) : updateDate.format(dateAt(asOf,0));
+  status.dataset.state = stale ? "warning" : "ready";
+  status.innerHTML = `Garmin · ${label} · <time datetime="${updatedAt ?? asOf}">${formatText(when)}</time>`;
 }
 loadUpdate();
 const svgNS = "http://www.w3.org/2000/svg";
