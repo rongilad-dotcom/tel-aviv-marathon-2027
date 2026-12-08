@@ -21,16 +21,19 @@ From the first plan day (6 December 2026), each completed day shows what Garmin 
 
 When changing frontend assets, keep the version query in `index.html` and the module imports in `assets/app.js` aligned so returning Home Screen visitors receive compatible HTML, CSS and JavaScript.
 
+Sunday and Wednesday Pilates sessions have a separate attendance status and weekly tally. The refresh matches the activity's Garmin **local calendar date**, not the planned 09:00 start: it accepts the Pilates sport type or an explicitly Pilates-labelled general fitness activity in English or Hebrew. A generic activity at the right time is not proof of Pilates. No record means “not recorded”, not proof of absence. An overdue sync or a legacy snapshot without Pilates coverage is not treated as a missed class. Each refresh checks the whole plan to date, so late uploads are picked up. Pilates never contributes running distance, time, count or load.
+
 ### Daily Garmin refresh
 
 In the repository's **Settings → Secrets and variables → Actions**, add the repository secret `GARMIN_API_KEY`. Do not use Deploy keys, a repository variable, or a file. Under **Actions → Refresh training plan**, use **Run workflow** for an immediate refresh. Scheduled runs are requested for 20:00 Israel time (18:00 UTC during this training block); GitHub may start them late. Pushing a change to the refresh script, the plan data or the workflow also runs a refresh.
 
-`scripts/refresh.mjs` reads running activities from the first plan day (or the previous 14 days, if earlier) through the moment of the refresh. It compares the previous seven completed days with the baseline and applies the existing reduction-only rules to the coming week; race week is protected, and prescriptions already shown for past days are kept so the site compares each day with the plan that applied then. The **only** published output (`assets/plan-update.json`) is:
+`scripts/refresh.mjs` reads activities from the first plan day (or the previous 14 days, if earlier) through the moment of the refresh. It compares the previous seven completed days of running with the baseline and applies the existing reduction-only rules to the coming week; race week is protected, and prescriptions already shown for past days are kept so the site compares each day with the plan that applied then. The **only** published output (`assets/plan-update.json`) is:
 
 - `asOf` and `updatedAt`: the refresh date and time.
 - `days`: revised workout distances keyed by planned date.
 - `actual`: per-day running totals since the plan started — `km`, `sec` (timer time) and `runs`.
+- `pilates`: distinct planned class dates with a matching recorded activity, and nothing else. An empty list means the refresh found none; a missing field means no attendance data is available.
 
-The repository is public, so these daily totals are public. Activity names and IDs, start times, routes, heart rate, other activity types and credentials are never written to the repository, artifacts, or logs. This does not edit workouts on the watch.
+The repository is public, so these daily totals and Pilates attendance are public. Activity names and IDs, start times, routes, heart rate, other activity types and credentials are never written to the repository, artifacts, or logs. This does not edit workouts on the watch.
 
 The browser reads the latest public JSON directly from GitHub, since commits made with `GITHUB_TOKEN` don't trigger a branch-based Pages rebuild. Temporary Garmin failures (timeouts, dropped connections, rate limits and HTTP 5xx errors such as 504) are retried twice, after 15 and 45 seconds, within a six-minute limit for all Garmin requests; key, redirect and other permanent errors fail at once. If a refresh still fails, the previous publication stays in place; a stale date is labeled on the site. If GitHub's data file cannot be loaded, the page shows the baseline with a warning.

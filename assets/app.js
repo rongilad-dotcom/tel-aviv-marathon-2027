@@ -1,5 +1,5 @@
-import {heights, paceProfiles, weeks} from "./training-plan.js?v=plan-actuals-1";
-import {shiftDay, israelDay, revisedRun} from "./plan-update.js?v=plan-actuals-1";
+import {heights, paceProfiles, weeks} from "./training-plan.js?v=pilates-1";
+import {shiftDay, israelDay, isPilatesDay, revisedRun} from "./plan-update.js?v=pilates-1";
 
 const names = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 const times = ["06:30","06:45","06:30","06:30","06:45","07:15","07:30"];
@@ -53,6 +53,12 @@ const compare = (planned, done, allowance) => {
   return Math.abs(diff) <= Math.max(allowance, planned*.1) ? "done" : diff > 0 ? "over" : "under";
 };
 const actualTotals = (done,planned) => `<p class="actual-total">מצטבר השבוע · ${ltr(volume(done))} מתוך ${ltr(volume(planned))} ק״מ</p>`;
+function pilatesStatus(key, update) {
+  if (key > todayKey) return "מתוכנן";
+  if (!update?.pilates || key > update.asOf) return "ממתין לסנכרון";
+  if (update.pilates.has(key)) return "בוצע";
+  return key === update.asOf ? "טרם נרשם בגרמין בעדכון האחרון" : "לא נרשם בגרמין";
+}
 function actualDay(key, planned, update, sums) {
   if (!update || key > todayKey) return "";
   if (key > update.asOf) {
@@ -97,6 +103,7 @@ function weekProgress(keys, days, update, weekly, plan, i) {
   const complete = through === last;
   const labels = {done:"בהתאם לתוכנית",over:"מעל התוכנית",under:"מתחת לתוכנית",missed:"טרם נרשמו ריצות",extra:"ריצות מעבר לתוכנית",rest:"ללא ריצות מתוכננות"};
   const pending = !complete && update.asOf < todayKey && keys.includes(todayKey);
+  const pilatesDue = covered.filter((_,d) => isPilatesDay(d));
   return `<section class="week-progress" data-status="${status}" aria-labelledby="progress-${i}">
     <div class="progress-head">
       <h3 id="progress-${i}">סיכום מצטבר</h3>
@@ -109,6 +116,7 @@ function weekProgress(keys, days, update, weekly, plan, i) {
       <div><dt>מהנפח השבועי</dt><dd><strong>${ltr(`${Math.round(share)}%`)}</strong></dd><dd class="progress-sub">${complete ? `מתוך ${ltr(volume(weekly))} ק״מ` : `נותרו ${ltr(volume(weekly-planned))} ק״מ מתוכננים`}</dd></div>
       <div><dt>ריצות</dt><dd><strong>${ltr(count)}</strong></dd>${timed ? `<dd class="progress-sub">זמן ${ltr(clock(seconds))} · קצב ממוצע ${ltr(clock(seconds/done))}</dd>` : ""}</div>
     </dl>
+    ${update.pilates && pilatesDue.length ? `<p class="progress-note">פילאטיס: נרשמו ${ltr(pilatesDue.filter(key => update.pilates.has(key)).length)} מתוך ${ltr(pilatesDue.length)} שיעורים שתוכננו עד מועד העדכון.</p>` : ""}
     ${pending || i ? `<p class="progress-note">${[pending ? "הריצה של היום תיכלל אחרי העדכון של 20:00." : "", i ? `מתחילת התוכנית: ${ltr(volume(plan[0]))} מתוך ${ltr(volume(plan[1]))} ק״מ מתוכננים.` : ""].filter(Boolean).join(" ")}</p>` : ""}
   </section>`;
 }
@@ -152,7 +160,7 @@ function render(reductions, update = null) {
           const key = keys[day];
           const isToday = key === todayKey;
           const changed = week.days[day][0] !== km;
-          const pilates = day === 0 || day === 3;
+          const pilates = isPilatesDay(day);
           const targets = paces.length || pilates;
           return `<article class="day ${kind}${day === 5 ? " friday" : ""}" data-day="${key}" aria-labelledby="day-${key}"${isToday ? ' aria-current="date"' : ""}>
             <div class="day-meta">
@@ -167,7 +175,7 @@ function render(reductions, update = null) {
             </div>
             ${targets ? `<div class="day-targets">
               ${paces.length ? `<p class="paces-heading">קצבים משוערים · דק׳/ק״מ</p><dl class="day-paces">${paces.map(([label,pace]) => `<div><dt>${formatText(label)}</dt><dd>${formatText(pace)}</dd></div>`).join("")}</dl>` : ""}
-              ${pilates ? `<p class="pilates"><strong>פילאטיס</strong> · <bdi dir="ltr">09:00</bdi>${i === weeks.length-1 ? " · עומס קל" : ""}</p>` : ""}
+              ${pilates ? `<p class="pilates"><strong>פילאטיס</strong> · <bdi dir="ltr">09:00</bdi>${i === weeks.length-1 ? " · עומס קל" : ""} · <strong>${pilatesStatus(key,update)}</strong></p>` : ""}
             </div>` : ""}
             ${actualDay(key, km, update, cumulative[day])}
           </article>`;
@@ -237,7 +245,7 @@ async function loadUpdate() {
     // GitHub does not rebuild branch-based Pages for commits made by GITHUB_TOKEN.
     const response = await fetch("https://raw.githubusercontent.com/rongilad-dotcom/tel-aviv-marathon-2027/main/assets/plan-update.json",{cache:"no-store",credentials:"omit"});
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const {asOf, days, updatedAt, actual} = await response.json();
+    const {asOf, days, updatedAt, actual, pilates} = await response.json();
     if (asOf === null) {
       status.dataset.state = "warning";
       status.textContent = "Garmin · ממתין לעדכון ראשון. מוצגת תוכנית הבסיס.";
@@ -250,11 +258,12 @@ async function loadUpdate() {
     if (!isDay(asOf) || asOf > todayKey || !isRecord(days) ||
         !Object.entries(days).every(([date,km]) => isDay(date) && date >= weeks[0].start && date <= shiftDay(asOf,7) && Number.isInteger(km) && km >= 0) ||
         (updatedAt !== undefined && (typeof updatedAt !== "string" || Number.isNaN(Date.parse(updatedAt)) || israelDay(new Date(updatedAt)) !== asOf)) ||
-        (actual !== undefined && (!isRecord(actual) || !Object.entries(actual).every(([date,total]) => isDay(date) && date >= weeks[0].start && date <= asOf && isTotal(total))))) {
+        (actual !== undefined && (!isRecord(actual) || !Object.entries(actual).every(([date,total]) => isDay(date) && date >= weeks[0].start && date <= asOf && isTotal(total)))) ||
+        (pilates !== undefined && (!Array.isArray(pilates) || !pilates.every(date => isDay(date) && date >= weeks[0].start && date <= asOf && isPilatesDay(dateAt(date,0).getUTCDay()))))) {
       throw new Error("Invalid plan update");
     }
     const state = Array.from(panels,p => [p.open,p.hidden]);
-    render(days, actual ? {asOf, updatedAt, actual} : null);
+    render(days, actual ? {asOf, updatedAt, actual, pilates:pilates === undefined ? null : new Set(pilates)} : null);
     Array.from(panels).forEach((p,i) => [p.open,p.hidden] = state[i]);
     const stale = asOf < shiftDay(todayKey,-1);
     const label = stale ? "העדכון האחרון אינו עדכני" : Object.keys(days).some(date => date >= todayKey) ? "פורסמו התאמות לתוכנית" : "התוכנית נשארה ללא שינוי";

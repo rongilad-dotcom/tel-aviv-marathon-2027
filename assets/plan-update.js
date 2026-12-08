@@ -1,5 +1,6 @@
 const formatter = new Intl.DateTimeFormat("en-GB", {timeZone:"Asia/Jerusalem",year:"numeric",month:"2-digit",day:"2-digit"});
 export const israelDay = instant => formatter.format(instant).split("/").reverse().join("-");
+export const isPilatesDay = weekday => weekday === 0 || weekday === 3;
 export function shiftDay(key, count) {
   const date = new Date(`${key}T12:00:00Z`);
   date.setUTCDate(date.getUTCDate()+count);

@@ -1,9 +1,12 @@
 import {readFile, writeFile} from "node:fs/promises";
 import {pathToFileURL} from "node:url";
 import {weeks} from "../assets/training-plan.js";
-import {israelDay, shiftDay} from "../assets/plan-update.js";
+import {israelDay, isPilatesDay, shiftDay} from "../assets/plan-update.js";
 
 const planStart = weeks[0].start;
+const plannedPilates = new Set(weeks.flatMap(week => week.days.flatMap((_,d) => isPilatesDay(d) ? [shiftDay(week.start,d)] : [])));
+const genericFitness = /^(?:other|fitness_equipment|(?:indoor_)?cardio(?:_training)?|strength_training|training|yoga|flexibility)$/i;
+const pilatesName = /(?<![\p{L}\p{N}])(?:pilates|פילא?טיס)(?![\p{L}\p{N}])/iu;
 
 // Public daily totals only: no activity names, IDs, start times, routes or heart rate.
 export function summarize(runs, today) {
@@ -96,24 +99,32 @@ async function readActivities(response) {
   try {return JSON.parse(text);} catch {throw new Error("Invalid Garmin activity response.");}
 }
 
-async function fetchRuns(key,from,through,deadline) {
+export async function fetchActivities(key,from,through,deadline) {
   const token = (await garmin("/personalapitoken-service/personal-api/personal-api-key/token",`ApiKey ${key}`,
     {method:"POST",read:response => response.text(),deadline})).trim();
   if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token)) throw new Error("Invalid Garmin token response.");
   const runs = [];
+  const pilates = new Set();
   for (let start = 0; start < 1000; start += 100) {
     const query = new URLSearchParams({start:String(start),limit:"100",startDate:from,endDate:through});
     const page = await garmin(`/activitylist-service/activities/search/activities?${query}`,`Bearer ${token}`,
       {read:readActivities,invalid:"Invalid Garmin activity response.",deadline});
     if (!Array.isArray(page) || page.length > 100) throw new Error("Incomplete activity response.");
     for (const a of page) {
-      if (!a?.activityType?.typeKey) throw new Error("Invalid Garmin activity type.");
-      if (!/(^|_)(running|run)($|_)/i.test(a.activityType.typeKey)) continue;
+      const type = a?.activityType?.typeKey;
+      if (typeof type !== "string" || !type) throw new Error("Invalid Garmin activity type.");
+      if (/(^|_)pilates($|_)/i.test(type) || (genericFitness.test(type) && typeof a.activityName === "string" && pilatesName.test(a.activityName))) {
+        const date = typeof a.startTimeLocal === "string" && /^(\d{4}-\d{2}-\d{2})(?:[ T]|$)/.exec(a.startTimeLocal)?.[1];
+        if (!date) throw new Error("Invalid Garmin Pilates date.");
+        if (date >= from && date <= through && plannedPilates.has(date)) pilates.add(date);
+        continue;
+      }
+      if (!/(^|_)(running|run)($|_)/i.test(type)) continue;
       if (!Number.isFinite(a.distance) || typeof a.startTimeLocal !== "string" ||
           !/^\d{4}-\d{2}-\d{2}/.test(a.startTimeLocal)) throw new Error("Invalid Garmin running activity.");
       if (a.distance > 0) runs.push({date:a.startTimeLocal.slice(0,10),km:Math.round(a.distance)/1000,sec:a.duration});
     }
-    if (page.length < 100) return runs;
+    if (page.length < 100) return {runs,pilates:[...pilates].sort()};
   }
   throw new Error("Activity pagination limit reached.");
 }
@@ -128,13 +139,14 @@ async function main() {
   const fortnight = shiftDay(today,-14);
   // Six minutes for Garmin leaves room for checkout and publishing within the 10-minute job limit.
   const deadline = now.getTime()+6*60*1000;
-  const runs = await fetchRuns(key,fortnight < planStart ? fortnight : planStart,today,deadline);
+  const {runs,pilates} = await fetchActivities(key,fortnight < planStart ? fortnight : planStart,today,deadline);
   const output = new URL("../assets/plan-update.json",import.meta.url);
   const previous = JSON.parse(await readFile(output,"utf8"));
   const update = {
     ...prescribe(today,runs,previous.days),
     updatedAt:now.toISOString().replace(/\.\d+Z$/,"Z"),
-    actual:summarize(runs,today)
+    actual:summarize(runs,today),
+    pilates
   };
   await writeFile(output, JSON.stringify(update)+"\n");
 }
