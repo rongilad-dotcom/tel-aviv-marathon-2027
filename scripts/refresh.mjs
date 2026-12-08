@@ -46,23 +46,65 @@ export function prescribe(today, runs, previous = {}) {
   return {asOf:today,days};
 }
 
-async function garmin(path, authorization, method = "GET") {
-  const response = await fetch("https://personal.connectapi.garmin.com"+path, {
-    method,headers:{Authorization:authorization},redirect:"error",signal:AbortSignal.timeout(25000)
-  });
-  if (!response.ok) throw new Error(`Garmin request failed (HTTP ${response.status}).`);
-  return response;
+const transientStatus = new Set([408,429,500,502,503,504]);
+const pause = ms => new Promise(resolve => setTimeout(resolve,ms));
+class TemporaryStatus extends Error {}
+class BodyFailure extends Error {}
+const transientCodes = new Set(["ECONNRESET","ECONNREFUSED","ETIMEDOUT","EPIPE","EAI_AGAIN","ENETUNREACH","EHOSTUNREACH",
+  "UND_ERR_SOCKET","UND_ERR_CLOSED","UND_ERR_CONNECT_TIMEOUT","UND_ERR_HEADERS_TIMEOUT","UND_ERR_BODY_TIMEOUT"]);
+// Timeouts, temporary HTTP statuses and dropped or refused connections; not redirects or certificate failures.
+const temporary = error => error instanceof BodyFailure ? temporary(error.cause) :
+  error instanceof TemporaryStatus || error?.name === "TimeoutError" ||
+  (error instanceof TypeError && transientCodes.has(error.cause?.code));
+
+// Garmin occasionally times out or is briefly unavailable; retry only those failures, within one shared deadline.
+export async function withRetries(attempt, {deadline, delays = [15000,45000], wait = pause, now = Date.now}) {
+  for (let i = 0; ; i++) {
+    const remaining = deadline - now();
+    if (remaining <= 0) throw new Error("Garmin refresh ran out of time.");
+    try {
+      return await attempt(Math.min(25000,remaining));
+    } catch (error) {
+      const delay = delays[i];
+      if (!temporary(error) || delay === undefined || now()+delay+5000 > deadline) throw error;
+      await wait(delay);
+    }
+  }
 }
 
-async function fetchRuns(key,from,through) {
-  const token = (await (await garmin("/personalapitoken-service/personal-api/personal-api-key/token",`ApiKey ${key}`,"POST")).text()).trim();
+// The whole request, including reading the body, is one attempt.
+export function garmin(path, authorization, {method = "GET", read, invalid, ...retry}) {
+  return withRetries(async timeout => {
+    const response = await fetch("https://personal.connectapi.garmin.com"+path, {
+      method,headers:{Authorization:authorization},redirect:"error",signal:AbortSignal.timeout(timeout)
+    });
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => {});
+      const Failure = transientStatus.has(response.status) ? TemporaryStatus : Error;
+      throw new Failure(`Garmin request failed (HTTP ${response.status}).`);
+    }
+    try {
+      return await read(response);
+    } catch (error) {
+      throw invalid && temporary(error) ? new BodyFailure(invalid,{cause:error}) : error;
+    }
+  },retry);
+}
+
+async function readActivities(response) {
+  const text = await response.text();
+  try {return JSON.parse(text);} catch {throw new Error("Invalid Garmin activity response.");}
+}
+
+async function fetchRuns(key,from,through,deadline) {
+  const token = (await garmin("/personalapitoken-service/personal-api/personal-api-key/token",`ApiKey ${key}`,
+    {method:"POST",read:response => response.text(),deadline})).trim();
   if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token)) throw new Error("Invalid Garmin token response.");
   const runs = [];
   for (let start = 0; start < 1000; start += 100) {
     const query = new URLSearchParams({start:String(start),limit:"100",startDate:from,endDate:through});
-    const response = await garmin(`/activitylist-service/activities/search/activities?${query}`,`Bearer ${token}`);
-    let page;
-    try {page = await response.json();} catch {throw new Error("Invalid Garmin activity response.");}
+    const page = await garmin(`/activitylist-service/activities/search/activities?${query}`,`Bearer ${token}`,
+      {read:readActivities,invalid:"Invalid Garmin activity response.",deadline});
     if (!Array.isArray(page) || page.length > 100) throw new Error("Incomplete activity response.");
     for (const a of page) {
       if (!a?.activityType?.typeKey) throw new Error("Invalid Garmin activity type.");
@@ -84,7 +126,9 @@ async function main() {
   const key = process.env.GARMIN_API_KEY;
   if (!key) throw new Error("Add the repository Actions secret GARMIN_API_KEY to enable cloud refresh.");
   const fortnight = shiftDay(today,-14);
-  const runs = await fetchRuns(key,fortnight < planStart ? fortnight : planStart,today);
+  // Six minutes for Garmin leaves room for checkout and publishing within the 10-minute job limit.
+  const deadline = now.getTime()+6*60*1000;
+  const runs = await fetchRuns(key,fortnight < planStart ? fortnight : planStart,today,deadline);
   const output = new URL("../assets/plan-update.json",import.meta.url);
   const previous = JSON.parse(await readFile(output,"utf8"));
   const update = {
