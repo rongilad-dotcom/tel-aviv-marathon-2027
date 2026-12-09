@@ -12,7 +12,9 @@ on:
       - assets/coach-plan.json
       - .github/workflows/refresh.yml
   schedule:
-    # 20:00 Asia/Jerusalem for the full December-February training block.
+    # 10:15 and 20:00 Asia/Jerusalem for the full December-February training block.
+    # The morning run feeds the 11:00 Lumi AI review.
+    - cron: '15 8 * * *'
     - cron: '0 18 * * *'
 
 permissions:

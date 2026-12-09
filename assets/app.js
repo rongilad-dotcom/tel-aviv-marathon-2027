@@ -79,7 +79,7 @@ function pilatesStatus(key, update) {
 function actualDay(key, planned, update, sums) {
   if (!update || key > todayKey) return "";
   if (key > update.asOf) {
-    const text = key === todayKey ? "הביצוע של היום יופיע אחרי העדכון של 20:00" : "ממתין לעדכון Garmin";
+    const text = key === todayKey ? "הביצוע של היום יופיע אחרי העדכון הבא, ב־10:15 או ב־20:00" : "ממתין לעדכון Garmin";
     return `<div class="day-actual" data-status="pending"><p class="actual-label">בפועל</p><p class="actual-status">${formatText(text)}</p></div>`;
   }
   const run = update.actual[key];
@@ -134,7 +134,7 @@ function weekProgress(keys, days, update, weekly, plan, i) {
       <div><dt>ריצות</dt><dd><strong>${ltr(count)}</strong></dd>${timed ? `<dd class="progress-sub">זמן ${ltr(clock(seconds))} · קצב ממוצע ${ltr(clock(seconds/done))}</dd>` : ""}</div>
     </dl>
     ${update.pilates && pilatesDue.length ? `<p class="progress-note">פילאטיס: נרשמו ${ltr(pilatesDue.filter(key => update.pilates.has(key)).length)} מתוך ${ltr(pilatesDue.length)} שיעורים שתוכננו עד מועד העדכון.</p>` : ""}
-    ${pending || i ? `<p class="progress-note">${[pending ? "הריצה של היום תיכלל אחרי העדכון של 20:00." : "", i ? `מתחילת התוכנית: ${ltr(volume(plan[0]))} מתוך ${ltr(volume(plan[1]))} ק״מ מתוכננים.` : ""].filter(Boolean).join(" ")}</p>` : ""}
+    ${pending || i ? `<p class="progress-note">${[pending ? "הריצה של היום תיכלל אחרי העדכון הבא, ב־10:15 או ב־20:00." : "", i ? `מתחילת התוכנית: ${ltr(volume(plan[0]))} מתוך ${ltr(volume(plan[1]))} ק״מ מתוכננים.` : ""].filter(Boolean).join(" ")}</p>` : ""}
   </section>`;
 }
 // AI review changes take precedence over the automatic Garmin reductions for the same date.
