@@ -158,21 +158,28 @@ function render(reductions, update = null, coach = {}) {
     const weekly = total({days});
     const progress = weekProgress(keys, days, update, weekly, plan, i);
     const dates = `${dayLabel.format(dateAt(week.start,0))} עד ${dayLabel.format(dateAt(week.start,week.days.length-1))}`;
-    const friday = days[5][1] === "race" ? "שישי · יום המרוץ" : `שישי · ${volume(days[5][0])} ק״מ`;
+    const thursdayLong = days[4][1] === "long";
+    const keyDay = thursdayLong ? 4 : 5;
+    const [keyKm,keyKind] = days[keyDay];
+    const summary = `${names[keyDay]} · ${keyKind === "race" ? "יום המרוץ" : `${volume(keyKm)} ק״מ`}`;
+    const title = thursdayLong && week.days[5][1] === "quality" ? "ארוכה קלה ותרגול תדלוק" : week.title;
+    const focus = thursdayLong
+      ? "הארוכה בחמישי בבוקר בקצב שיחה. בשישי ריצת התאוששות ובשבת ריצה קלה."
+      : week.focus;
     return `
     <details class="week" id="week-${i}" ${i === jumpWeek ? "open" : "hidden"}>
       <summary>
         <span class="counter">שבוע <bdi dir="ltr">${String(i+1).padStart(2,"0")}</bdi></span>
         <span class="week-title">
-          <strong>${formatText(week.title)}</strong>
+          <strong>${formatText(title)}</strong>
           <span class="week-dates">${formatText(dates)}</span>
-          <span class="week-caption"><span class="friday-summary">${formatText(friday)}</span> ${i === activeWeek ? '<span class="current-pill">השבוע הנוכחי</span>' : ""}</span>
+          <span class="week-caption"><span class="friday-summary">${formatText(summary)}</span> ${i === activeWeek ? '<span class="current-pill">השבוע הנוכחי</span>' : ""}</span>
         </span>
         <span class="week-total"><span class="vol-label">סה״כ מתוכנן</span><span class="vol"><bdi dir="ltr">${volume(weekly)}</bdi> <small>ק״מ</small></span>${progress ? `<span class="vol-done">בוצע ${ltr(volume(sums[0]))} ק״מ</span>` : ""}</span>
         <span class="chevron" aria-hidden="true">⌄</span>
       </summary>
       <div class="week-body">
-        <p class="week-focus"><strong>הדגש השבועי</strong> ${formatText(week.focus)}</p>
+        <p class="week-focus"><strong>הדגש השבועי</strong> ${formatText(focus)}</p>
         ${progress}
         <div class="days">${days.map(([km,kind,text,profile,splits],day) => {
           const time = kind === "rest" ? "ללא ריצה" : kind === "race" ? "07:15 · זינוק" : `${times[day]} · בוקר`;
@@ -184,7 +191,7 @@ function render(reductions, update = null, coach = {}) {
           const changed = !change && week.days[day][0] !== km;
           const pilates = isPilatesDay(day);
           const targets = paces.length || pilates;
-          return `<article class="day ${kind}${day === 5 ? " friday" : ""}" data-day="${key}" aria-labelledby="day-${key}"${isToday ? ' aria-current="date"' : ""}>
+          return `<article class="day ${kind}${day === keyDay ? " friday" : ""}" data-day="${key}" aria-labelledby="day-${key}"${isToday ? ' aria-current="date"' : ""}>
             <div class="day-meta">
               <div class="day-when"><h3 id="day-${key}">${names[day]}</h3><time class="day-date" datetime="${key}"><bdi dir="ltr">${shortDate(date)}</bdi></time></div>
               <p class="run-km"><bdi dir="ltr">${distance(km)}</bdi> <small>ק״מ</small></p>
