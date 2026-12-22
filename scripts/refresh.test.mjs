@@ -1,6 +1,25 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {fetchActivities, summarize} from "./refresh.mjs";
+import {weeklyForecast} from "../assets/plan-update.js";
+
+test("the forecast replaces today's plan with recorded runs and never carries missed runs",() => {
+  const keys = ["2026-12-20","2026-12-21","2026-12-22"];
+  const days = [[8],[11],[26]];
+  const update = {asOf:keys[1],actual:{}};
+  assert.deepEqual(weeklyForecast(keys,days,keys[1],update,0),{remaining:37,projected:37});
+  update.actual[keys[1]] = {km:12.5,runs:2};
+  assert.deepEqual(weeklyForecast(keys,days,keys[1],update,12.5),{remaining:26,projected:38.5});
+});
+
+test("future weeks use scheduled distances; missing history and past weeks have no forecast",() => {
+  const keys = ["2026-12-20","2026-12-21","2026-12-22"];
+  const days = [[0],[8],[11]];
+  assert.equal(weeklyForecast(keys,days,"2026-12-19",null,0).projected,19);
+  assert.equal(weeklyForecast(keys,days,keys[1],null,0),null);
+  assert.equal(weeklyForecast(keys,days,keys[2],{asOf:keys[0],actual:{}},0),null);
+  assert.equal(weeklyForecast(keys,days,"2026-12-23",{asOf:keys[2],actual:{}},0),null);
+});
 
 test("only planned Pilates dates survive pagination; runs keep their own totals",async t => {
   const activity = (typeKey,activityName,startTimeLocal) => ({activityType:{typeKey},activityName,startTimeLocal});

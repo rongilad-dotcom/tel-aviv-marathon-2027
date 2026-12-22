@@ -1,6 +1,6 @@
-import {heights, paceProfiles, weeks} from "./training-plan.js?v=volume-1";
-import {shiftDay, israelDay, isPilatesDay, revisedRun} from "./plan-update.js?v=volume-1";
-import {coachEfforts, coachReasons, validateCoachPlan} from "./coach-plan.js?v=volume-1";
+import {heights, paceProfiles, weeks} from "./training-plan.js?v=volume-2";
+import {shiftDay, israelDay, isPilatesDay, revisedRun, weeklyForecast} from "./plan-update.js?v=volume-2";
+import {coachEfforts, coachReasons, validateCoachPlan} from "./coach-plan.js?v=volume-2";
 
 const names = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 const times = ["06:30","06:45","06:30","06:30","06:45","07:15","07:30"];
@@ -103,23 +103,21 @@ function actualDay(key, planned, update, sums) {
     ${actualTotals(...sums)}
   </div>`;
 }
-function weekProgress(keys, days, update, weekly, [done,planned], plan, i) {
+function weekProgress(keys, forecast, update, weekly, [done,planned], plan, i) {
   if (!update || keys[0] > update.asOf) return "";
   const last = keys.at(-1);
   const through = update.asOf < last ? update.asOf : last;
   const covered = keys.filter(key => key <= through);
   const runs = covered.map(key => update.actual[key]).filter(Boolean);
-  const remaining = days.slice(covered.length).reduce((sum,[km]) => sum+km,0);
   const count = runs.reduce((sum,run) => sum+run.runs,0);
   const timed = runs.length && runs.every(run => run.sec);
   const seconds = runs.reduce((sum,run) => sum+(run.sec ?? 0),0);
   const status = compare(planned,done,1);
   const share = weekly ? done/weekly*100 : 0;
   const target = weekly ? Math.min(100,planned/weekly*100) : 0;
-  const complete = through === last;
+  const complete = through === last && last < todayKey;
   const labels = {done:"בטווח התכנון המקורי",over:"מעל התכנון המקורי",under:"מתחת לתכנון המקורי",missed:"טרם נרשמו ריצות",extra:"ריצות מעבר לתוכנית",rest:"ללא ריצות מתוכננות"};
   const pending = !complete && update.asOf < todayKey && keys.includes(todayKey);
-  const showProjection = !complete && through === todayKey && (update.actual[through] || !days[covered.length-1][0]);
   const pilatesDue = covered.filter((_,d) => isPilatesDay(d));
   return `<section class="week-progress" data-status="${status}" aria-labelledby="progress-${i}">
     <div class="progress-head">
@@ -133,7 +131,7 @@ function weekProgress(keys, days, update, weekly, [done,planned], plan, i) {
       <div><dt>מהנפח השבועי המקורי</dt><dd><strong>${ltr(`${Math.round(share)}%`)}</strong></dd><dd class="progress-sub">מתוך ${ltr(volume(weekly))} ק״מ</dd></div>
       <div><dt>ריצות</dt><dd><strong>${ltr(count)}</strong></dd>${timed ? `<dd class="progress-sub">זמן ${ltr(clock(seconds))} · קצב ממוצע ${ltr(clock(seconds/done))}</dd>` : ""}</div>
     </dl>
-    ${showProjection ? `<p class="progress-note"><strong>צפי לסוף השבוע: ${ltr(volume(done+remaining))} ק״מ</strong> · ${ltr(volume(done))} שבוצעו ועוד ${ltr(volume(remaining))} שנותרו לפי התוכנית המותאמת.</p>` : ""}
+    ${forecast ? `<p class="progress-note"><strong>צפי לסוף השבוע: ${ltr(volume(forecast.projected))} ק״מ</strong> · ${ltr(volume(done))} שבוצעו ועוד ${ltr(volume(forecast.remaining))} שנותרו לפי התוכנית.</p>` : ""}
     ${update.pilates && pilatesDue.length ? `<p class="progress-note">פילאטיס: נרשמו ${ltr(pilatesDue.filter(key => update.pilates.has(key)).length)} מתוך ${ltr(pilatesDue.length)} שיעורים שתוכננו עד מועד העדכון.</p>` : ""}
     ${pending || i ? `<p class="progress-note">${[pending ? "הריצה של היום תיכלל אחרי העדכון הבא, ב־10:15 או ב־20:00." : "", i ? `מתחילת התוכנית: ${ltr(volume(plan[0]))} ק״מ מול ${ltr(volume(plan[1]))} ק״מ במקור עד כה.` : ""].filter(Boolean).join(" ")}</p>` : ""}
   </section>`;
@@ -157,8 +155,8 @@ function render(reductions, update = null, coach = {}) {
     plan[0] += sums[0];
     plan[1] += sums[1];
     const original = total(week);
-    const adjusted = total({days});
-    const progress = weekProgress(keys, days, update, original, sums, plan, i);
+    const forecast = weeklyForecast(keys,days,todayKey,update,sums[0]);
+    const progress = weekProgress(keys, forecast, update, original, sums, plan, i);
     const dates = `${dayLabel.format(dateAt(week.start,0))} עד ${dayLabel.format(dateAt(week.start,week.days.length-1))}`;
     const thursdayLong = days[4][1] === "long";
     const keyDay = thursdayLong ? 4 : 5;
@@ -179,8 +177,8 @@ function render(reductions, update = null, coach = {}) {
         </span>
         <span class="week-total">
           <span><span class="vol-label">מקורי</span><span class="vol">${ltr(volume(original))} <small>ק״מ</small></span></span>
-          <span><span class="vol-label">מותאם</span><span class="vol">${ltr(volume(adjusted))} <small>ק״מ</small></span></span>
           <span><span class="vol-label">בפועל</span><span class="vol vol-done">${progress ? `${ltr(volume(sums[0]))} <small>ק״מ</small>` : "—"}</span></span>
+          <span><span class="vol-label">צפי שבועי</span><span class="vol">${forecast ? `${ltr(volume(forecast.projected))} <small>ק״מ</small>` : "—"}</span></span>
         </span>
         <span class="chevron" aria-hidden="true">⌄</span>
       </summary>

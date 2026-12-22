@@ -7,6 +7,17 @@ export function shiftDay(key, count) {
   return date.toISOString().slice(0,10);
 }
 
+export function weeklyForecast(keys, days, today, update, done) {
+  if (keys.at(-1) < today) return null;
+  if (keys[0] <= today && (!update || update.asOf < shiftDay(today,-1))) return null;
+  // Keep today's prescription only until a run is recorded. Never carry missed days forward.
+  const remaining = days.reduce((sum,[km],i) => {
+    const day = keys[i];
+    return day > today || (day === today && !update.actual[day]) ? sum+km : sum;
+  },0);
+  return {remaining, projected:done+remaining};
+}
+
 export function revisedRun(original, day, km) {
   const [planned, kind] = original;
   if (!Number.isInteger(km) || km < 0 || km >= planned || kind === "race") return original;
