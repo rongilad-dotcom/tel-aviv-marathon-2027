@@ -14,11 +14,11 @@ Open [the weekly plan](https://rongilad-dotcom.github.io/tel-aviv-marathon-2027/
 
 The page is ordered **01 Training plan → 02 Course → 03 Running guide**. The current week opens first. Each workout separates its date, distance and suggested start time from its instructions and pace targets; mobile cards show the same content at full width. Numeric intervals and pace ranges retain left-to-right order inside the Hebrew layout.
 
-Use the week selector or Previous/Next buttons to navigate. The toolbar can return to the current week, show every workout, show just the weekly summaries, or print the full plan. The expandable guidance below the schedule explains the training rules and cloud updates. Weekly totals reflect published adjustments, while the volume chart explicitly shows the baseline.
+Use the week selector or Previous/Next buttons to navigate. The toolbar can return to the current week, show every workout, show just the weekly summaries, or print the full plan. The expandable guidance below the schedule explains the training rules and cloud updates. Each week shows original, adjusted and recorded kilometres separately. A dash means there is no actual coverage yet. The volume chart shows the original plan.
 
 ### Actual training
 
-From the first plan day (6 December 2026), each completed day shows what Garmin recorded: distance, time and average pace (and the number of runs for doubles), compared with the distance planned for that day. A day within 10% of its planned distance (or 0.5 km) counts as on plan. Each started week opens with a cumulative summary: kilometres done against those planned to date, the difference, the share of the weekly volume, run count, total time and average pace, plus the running total since the start of the plan. Today's run appears after the next refresh (10:15 or 20:00).
+From the first plan day (6 December 2026), each completed day shows what Garmin recorded: distance, time and average pace (and the number of runs for doubles), compared with that day's effective workout. Its display tolerance (10% or 0.5 km) is not a mileage allowance. All cumulative comparisons, differences and progress markers use the original plan for the same dates. Weekly progress uses the full original week. A current-week projection adds recorded distance to the remaining adjusted workouts, not to the whole adjusted total. Today's run appears after the next refresh (10:15 or 20:00).
 
 When changing frontend assets, keep the version query in `index.html` and the module imports in `assets/app.js` aligned so returning Home Screen visitors receive compatible HTML, CSS and JavaScript.
 
@@ -52,6 +52,6 @@ At 11:00 Israel time, after the morning refresh, a Lumi job reviews load, recove
 - Race day can't change. No week may exceed 150 km. Text is plain, at most 400 characters.
 - Entries for today and earlier are history and can't be edited or removed; every new or changed entry carries today's `decidedOn`.
 
-A published AI change takes precedence over the automatic reduction for its date. The cloud refresh compares recent running with the AI distances and doesn't reduce AI-set days again. The site marks changed workouts “עודכן בסקירת AI” with the decision date, reason and original workout. If the file is invalid, the site shows the plan without AI changes and a warning, and the refresh ignores it.
+A published AI change takes precedence over the automatic reduction for its date. The review compares the weekly projection with the original Sunday–Saturday plan only. The optional easy-run allowance is capped at the lesser of 110% of the original week and 150 km; recovery, quality, long runs, down weeks and taper are protected. This is distinct from the rolling cloud check: excess is measured against the original seven days, and a shortfall below 80% only triggers a cut if also below 80% of the prescribed mileage. The refresh does not reduce AI-set days again. The site marks changed workouts “עודכן בסקירת AI” with the decision date, reason and original workout. If the file is invalid, the site shows the plan without AI changes and a warning, and the refresh ignores it.
 
 Before committing a change, run `node scripts/check-coach-plan.mjs` (validates the file and lists the dates changed since `HEAD`) and `node --test scripts`. Pushing `coach-plan.json` triggers a refresh.

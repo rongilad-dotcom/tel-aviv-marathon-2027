@@ -25,17 +25,16 @@ export function summarize(runs, today) {
   }));
 }
 
-// Dates changed by the AI review are measured against the AI distance and are not reduced again here.
+// Keep the original mileage reference even when a coach has changed individual workouts.
 export function prescribe(today, runs, previous = {}, coach = {}) {
   const days = {};
   // Keep prescriptions already shown, so completed days are compared with the plan that applied then.
   for (const [day,km] of Object.entries(previous)) if (day >= planStart && day <= today) days[day] = km;
   const seven = shiftDay(today,-7), fortnight = shiftDay(today,-14);
   const horizon = shiftDay(today,7);
-  const sessions = weeks.flatMap((week,i) => week.days.map(([baseline],d) => {
+  const sessions = weeks.flatMap((week,i) => week.days.map(([km],d) => {
     const day = shiftDay(week.start,d);
     const coached = Object.hasOwn(coach,day);
-    const km = coached ? coach[day].km : baseline;
     return {day, km, long:d === 5 && km >= 23, fixed:i === weeks.length-1 || coached};
   }));
   const baseline = sessions.filter(s => s.day >= seven && s.day < today);
@@ -43,11 +42,14 @@ export function prescribe(today, runs, previous = {}, coach = {}) {
   const recent = runs.filter(run => run.date >= fortnight && run.date < today);
   const actual = recent.filter(run => run.date >= seven).reduce((sum,r) => sum+r.km,0);
   const planned = baseline.reduce((sum,s) => sum+s.km,0);
+  // Following prescribed cuts is not a missed-volume signal. Never use them to infer excess.
+  const prescribed = baseline.reduce((sum,{day,km}) => sum + (coach[day]?.km ?? previous[day] ?? km),0);
   const ratio = planned > 0 ? actual/planned : 1;
+  const low = ratio < .8 && actual < prescribed*.8;
   const longest = recent.reduce((max,r) => Math.max(max,r.km),0);
   for (const {day,km,long,fixed} of sessions) {
     if (day <= today || day > horizon || fixed || !km) continue;
-    let revised = ratio > 1.15 ? Math.floor(km*.85) : ratio < .8 ? Math.floor(km*.9) : km;
+    let revised = ratio > 1.15 ? Math.floor(km*.85) : low ? Math.floor(km*.9) : km;
     if (long && longest+4 < km) revised = Math.min(revised,Math.floor(longest+3));
     if (revised < km) days[day] = revised < 4 ? 0 : revised;
   }

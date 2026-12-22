@@ -43,10 +43,20 @@ test("published history is frozen and new decisions carry today's date",() => {
   assert.deepEqual(coachDiff(before, plan({"2026-12-22":{...easy(14), text:easy(14).text}}), "2026-12-24"), []);
 });
 
-test("the cloud refresh measures against AI distances and does not reduce them again",() => {
-  // Planned 99 km; the AI cut 15.12 from 17 to 10 km, so 75 km done is on target (above 80% of 92).
+test("past cuts never turn normal mileage into excess, but real excess still triggers protection",() => {
+  const coach = {"2026-12-15":easy(5,"2026-12-14"), "2026-12-22":easy(14)};
+  // 105 km is within 15% of the original 99, not of the adjusted 87.
+  assert.deepEqual(prescribe("2026-12-20", runs(105), {}, coach).days, {});
+  const {days} = prescribe("2026-12-20", runs(120), {}, coach);
+  assert.equal(days["2026-12-21"], 12);
+  assert.equal(Object.hasOwn(days,"2026-12-22"), false);
+});
+
+test("following reductions does not trigger a low-volume cut; genuine shortfalls still do",() => {
   assert.deepEqual(prescribe("2026-12-20", runs(75), {}, {}).days["2026-12-21"], 13);
   assert.deepEqual(prescribe("2026-12-20", runs(75), {}, {"2026-12-15":easy(10,"2026-12-14")}).days, {});
+  const reduced = {"2026-12-15":10};
+  assert.deepEqual(prescribe("2026-12-20", runs(75), reduced).days, reduced);
   // Low volume reduces the coming week, except dates the AI already set.
   const {days} = prescribe("2026-12-20", runs(50), {}, {"2026-12-22":easy(14)});
   assert.equal(days["2026-12-21"], 13);

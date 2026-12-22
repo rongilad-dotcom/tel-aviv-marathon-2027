@@ -117,7 +117,7 @@ main { padding-block: 2.2rem 3.5rem; }
 .week-caption { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; margin-top: .25rem; font-size: .72rem; }
 .friday-summary { color: var(--accent); }
 .current-pill { padding: .05rem .4rem; border-radius: .3rem; color: var(--accent); background: var(--soft); font-weight: 650; }
-.week-total { text-align: end; }
+.week-total { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; text-align: start; }
 .vol-label { display: block; color: var(--muted); font-size: .69rem; }
 .vol { display: block; white-space: nowrap; font-size: 1.45rem; font-weight: 750; }
 .vol small { font-size: .73rem; font-weight: 500; }
@@ -183,7 +183,7 @@ main { padding-block: 2.2rem 3.5rem; }
 .week-progress[data-status="done"] .progress-verdict { color: var(--accent); font-weight: 650; }
 .week-progress:is([data-status="over"], [data-status="under"], [data-status="missed"]) .progress-verdict { color: var(--amber); font-weight: 650; }
 .progress-note { margin-top: .75rem; color: var(--muted); font-size: .76rem; }
-.vol-done { display: block; color: var(--accent); font-size: .72rem; font-weight: 650; white-space: nowrap; }
+.vol-done { color: var(--accent); }
 .split-plan { margin-top: .8rem; font-size: .8rem; line-height: 1.5; }
 .split-plan > strong { color: var(--muted); font-size: .77rem; }
 .split-plan ul { margin: .35rem 0 0; padding: 0; list-style: none; }
@@ -284,13 +284,11 @@ footer { padding: 1.4rem 0; border-top: 1px solid var(--line); color: var(--mute
   .toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tool { padding: .4rem; font-size: .77rem; }
   .week > summary { grid-template-columns: 2.65rem minmax(0, 1fr) .85rem; gap: .3rem .65rem; padding: .9rem; }
-  .counter { grid-row: 1 / span 2; }
   .week-title strong { font-size: .98rem; }
   .week-dates { font-size: .74rem; }
-  .week-total { grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; text-align: start; }
-  .vol-label, .vol, .vol-done { display: inline; }
+  .week-total { grid-column: 1 / -1; gap: .4rem; text-align: center; border-top: 1px solid var(--line); padding-top: .5rem; margin-top: .3rem; }
   .vol { font-size: 1.05rem; }
-  .chevron { grid-column: 3; grid-row: 1 / span 2; }
+  .chevron { grid-column: 3; grid-row: 1; }
   .week-body { padding: .6rem; }
   .week-focus { padding: .75rem; font-size: .82rem; }
   .week-focus strong { display: block; }

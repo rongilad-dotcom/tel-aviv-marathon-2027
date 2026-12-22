@@ -1,6 +1,6 @@
-import {heights, paceProfiles, weeks} from "./training-plan.js?v=coach-1";
-import {shiftDay, israelDay, isPilatesDay, revisedRun} from "./plan-update.js?v=coach-1";
-import {coachEfforts, coachReasons, validateCoachPlan} from "./coach-plan.js?v=coach-1";
+import {heights, paceProfiles, weeks} from "./training-plan.js?v=volume-1";
+import {shiftDay, israelDay, isPilatesDay, revisedRun} from "./plan-update.js?v=volume-1";
+import {coachEfforts, coachReasons, validateCoachPlan} from "./coach-plan.js?v=volume-1";
 
 const names = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 const times = ["06:30","06:45","06:30","06:30","06:45","07:15","07:30"];
@@ -53,7 +53,7 @@ const compare = (planned, done, allowance) => {
   const diff = done - planned;
   return Math.abs(diff) <= Math.max(allowance, planned*.1) ? "done" : diff > 0 ? "over" : "under";
 };
-const actualTotals = (done,planned) => `<p class="actual-total">מצטבר השבוע · ${ltr(volume(done))} מתוך ${ltr(volume(planned))} ק״מ</p>`;
+const actualTotals = (done,planned) => `<p class="actual-total">מצטבר השבוע · ${ltr(volume(done))} ק״מ מול ${ltr(volume(planned))} במקור עד יום זה</p>`;
 // Same markup as the baseline split tables; distances and efforts are validated values from a fixed list.
 function coachSplits(splits) {
   let start = 0;
@@ -103,14 +103,13 @@ function actualDay(key, planned, update, sums) {
     ${actualTotals(...sums)}
   </div>`;
 }
-function weekProgress(keys, days, update, weekly, plan, i) {
+function weekProgress(keys, days, update, weekly, [done,planned], plan, i) {
   if (!update || keys[0] > update.asOf) return "";
   const last = keys.at(-1);
   const through = update.asOf < last ? update.asOf : last;
   const covered = keys.filter(key => key <= through);
   const runs = covered.map(key => update.actual[key]).filter(Boolean);
-  const done = runs.reduce((sum,run) => sum+run.km,0);
-  const planned = days.reduce((sum,[km],d) => keys[d] <= through ? sum+km : sum,0);
+  const remaining = days.slice(covered.length).reduce((sum,[km]) => sum+km,0);
   const count = runs.reduce((sum,run) => sum+run.runs,0);
   const timed = runs.length && runs.every(run => run.sec);
   const seconds = runs.reduce((sum,run) => sum+(run.sec ?? 0),0);
@@ -118,23 +117,25 @@ function weekProgress(keys, days, update, weekly, plan, i) {
   const share = weekly ? done/weekly*100 : 0;
   const target = weekly ? Math.min(100,planned/weekly*100) : 0;
   const complete = through === last;
-  const labels = {done:"בהתאם לתוכנית",over:"מעל התוכנית",under:"מתחת לתוכנית",missed:"טרם נרשמו ריצות",extra:"ריצות מעבר לתוכנית",rest:"ללא ריצות מתוכננות"};
+  const labels = {done:"בטווח התכנון המקורי",over:"מעל התכנון המקורי",under:"מתחת לתכנון המקורי",missed:"טרם נרשמו ריצות",extra:"ריצות מעבר לתוכנית",rest:"ללא ריצות מתוכננות"};
   const pending = !complete && update.asOf < todayKey && keys.includes(todayKey);
+  const showProjection = !complete && through === todayKey && (update.actual[through] || !days[covered.length-1][0]);
   const pilatesDue = covered.filter((_,d) => isPilatesDay(d));
   return `<section class="week-progress" data-status="${status}" aria-labelledby="progress-${i}">
     <div class="progress-head">
       <h3 id="progress-${i}">סיכום מצטבר</h3>
       <p>${complete ? "השבוע הסתיים · סיכום סופי" : formatText(`עד ${weekdayLabel.format(dateAt(through,0))}`)}</p>
     </div>
-    <div class="progress-bar" role="img" aria-label="${Math.round(share)}% מהנפח השבועי המתוכנן"><span class="progress-fill" style="width:${Math.min(100,share).toFixed(1)}%"></span>${complete ? "" : `<span class="progress-target" style="inset-inline-start:${target.toFixed(1)}%" title="מתוכנן עד כה"></span>`}</div>
+    <div class="progress-bar" role="img" aria-label="${Math.round(share)}% מהנפח השבועי המקורי"><span class="progress-fill" style="width:${Math.min(100,share).toFixed(1)}%"></span>${complete ? "" : `<span class="progress-target" style="inset-inline-start:${target.toFixed(1)}%" title="תכנון מקורי עד כה"></span>`}</div>
     <dl class="progress-stats">
-      <div><dt>${complete ? "בוצע" : "בוצע עד כה"}</dt><dd><strong>${ltr(volume(done))}</strong> <small>ק״מ</small></dd><dd class="progress-sub">${complete ? "מתוכנן" : "מתוכנן עד כה"} ${ltr(volume(planned))} ק״מ</dd></div>
-      <div><dt>הפרש מהתוכנית</dt><dd><strong>${ltr(signed(done-planned))}</strong> <small>ק״מ</small></dd><dd class="progress-sub progress-verdict">${labels[status]}</dd></div>
-      <div><dt>מהנפח השבועי</dt><dd><strong>${ltr(`${Math.round(share)}%`)}</strong></dd><dd class="progress-sub">${complete ? `מתוך ${ltr(volume(weekly))} ק״מ` : `נותרו ${ltr(volume(weekly-planned))} ק״מ מתוכננים`}</dd></div>
+      <div><dt>${complete ? "בוצע" : "בוצע עד כה"}</dt><dd><strong>${ltr(volume(done))}</strong> <small>ק״מ</small></dd><dd class="progress-sub">${complete ? "במקור" : "במקור עד כה"} ${ltr(volume(planned))} ק״מ</dd></div>
+      <div><dt>הפרש מהמקור${complete ? "" : " עד כה"}</dt><dd><strong>${ltr(signed(done-planned))}</strong> <small>ק״מ</small></dd><dd class="progress-sub progress-verdict">${labels[status]}</dd></div>
+      <div><dt>מהנפח השבועי המקורי</dt><dd><strong>${ltr(`${Math.round(share)}%`)}</strong></dd><dd class="progress-sub">מתוך ${ltr(volume(weekly))} ק״מ</dd></div>
       <div><dt>ריצות</dt><dd><strong>${ltr(count)}</strong></dd>${timed ? `<dd class="progress-sub">זמן ${ltr(clock(seconds))} · קצב ממוצע ${ltr(clock(seconds/done))}</dd>` : ""}</div>
     </dl>
+    ${showProjection ? `<p class="progress-note"><strong>צפי לסוף השבוע: ${ltr(volume(done+remaining))} ק״מ</strong> · ${ltr(volume(done))} שבוצעו ועוד ${ltr(volume(remaining))} שנותרו לפי התוכנית המותאמת.</p>` : ""}
     ${update.pilates && pilatesDue.length ? `<p class="progress-note">פילאטיס: נרשמו ${ltr(pilatesDue.filter(key => update.pilates.has(key)).length)} מתוך ${ltr(pilatesDue.length)} שיעורים שתוכננו עד מועד העדכון.</p>` : ""}
-    ${pending || i ? `<p class="progress-note">${[pending ? "הריצה של היום תיכלל אחרי העדכון הבא, ב־10:15 או ב־20:00." : "", i ? `מתחילת התוכנית: ${ltr(volume(plan[0]))} מתוך ${ltr(volume(plan[1]))} ק״מ מתוכננים.` : ""].filter(Boolean).join(" ")}</p>` : ""}
+    ${pending || i ? `<p class="progress-note">${[pending ? "הריצה של היום תיכלל אחרי העדכון הבא, ב־10:15 או ב־20:00." : "", i ? `מתחילת התוכנית: ${ltr(volume(plan[0]))} ק״מ מול ${ltr(volume(plan[1]))} ק״מ במקור עד כה.` : ""].filter(Boolean).join(" ")}</p>` : ""}
   </section>`;
 }
 // AI review changes take precedence over the automatic Garmin reductions for the same date.
@@ -150,13 +151,14 @@ function render(reductions, update = null, coach = {}) {
     const cumulative = keys.map((key,day) => {
       if (!update || key > update.asOf) return null;
       sums[0] += update.actual[key]?.km ?? 0;
-      sums[1] += days[day][0];
+      sums[1] += week.days[day][0];
       return [...sums];
     });
     plan[0] += sums[0];
     plan[1] += sums[1];
-    const weekly = total({days});
-    const progress = weekProgress(keys, days, update, weekly, plan, i);
+    const original = total(week);
+    const adjusted = total({days});
+    const progress = weekProgress(keys, days, update, original, sums, plan, i);
     const dates = `${dayLabel.format(dateAt(week.start,0))} עד ${dayLabel.format(dateAt(week.start,week.days.length-1))}`;
     const thursdayLong = days[4][1] === "long";
     const keyDay = thursdayLong ? 4 : 5;
@@ -175,7 +177,11 @@ function render(reductions, update = null, coach = {}) {
           <span class="week-dates">${formatText(dates)}</span>
           <span class="week-caption"><span class="friday-summary">${formatText(summary)}</span> ${i === activeWeek ? '<span class="current-pill">השבוע הנוכחי</span>' : ""}</span>
         </span>
-        <span class="week-total"><span class="vol-label">סה״כ מתוכנן</span><span class="vol"><bdi dir="ltr">${volume(weekly)}</bdi> <small>ק״מ</small></span>${progress ? `<span class="vol-done">בוצע ${ltr(volume(sums[0]))} ק״מ</span>` : ""}</span>
+        <span class="week-total">
+          <span><span class="vol-label">מקורי</span><span class="vol">${ltr(volume(original))} <small>ק״מ</small></span></span>
+          <span><span class="vol-label">מותאם</span><span class="vol">${ltr(volume(adjusted))} <small>ק״מ</small></span></span>
+          <span><span class="vol-label">בפועל</span><span class="vol vol-done">${progress ? `${ltr(volume(sums[0]))} <small>ק״מ</small>` : "—"}</span></span>
+        </span>
         <span class="chevron" aria-hidden="true">⌄</span>
       </summary>
       <div class="week-body">
