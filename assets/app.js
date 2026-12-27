@@ -1,6 +1,6 @@
-import {heights, paceProfiles, weeks} from "./training-plan.js?v=volume-2";
-import {shiftDay, israelDay, isPilatesDay, revisedRun, weeklyForecast} from "./plan-update.js?v=volume-2";
-import {coachEfforts, coachReasons, validateCoachPlan} from "./coach-plan.js?v=volume-2";
+import {heights, paceProfiles, weeks} from "./training-plan.js?v=week6-threshold";
+import {shiftDay, israelDay, isPilatesDay, revisedRun, weeklyForecast} from "./plan-update.js?v=week6-threshold";
+import {coachEfforts, coachReasons, validateCoachPlan} from "./coach-plan.js?v=week6-threshold";
 
 const names = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 const times = ["06:30","06:45","06:30","06:30","06:45","07:15","07:30"];
