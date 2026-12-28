@@ -35,11 +35,15 @@ In the repository's **Settings → Secrets and variables → Actions**, add the 
 - `actual`: per-day running totals since the plan started — `km`, `sec` (timer time) and `runs`.
 - `pilates`: distinct planned class dates with a matching recorded activity, and nothing else. An empty list means the refresh found none; a missing field means no attendance data is available.
 
-The repository is public, so these daily totals and Pilates attendance are public. Activity names and IDs, start times, routes, heart rate, other activity types and credentials are never written to the repository, artifacts, or logs. This does not edit workouts on the watch.
+The repository is public, so these daily totals and Pilates attendance are public. The refresh does not write private activity details or credentials to the repository, artifacts, or logs. This does not edit workouts on the watch.
 
 The browser reads the latest public JSON directly from GitHub, since commits made with `GITHUB_TOKEN` don't trigger a branch-based Pages rebuild. Temporary Garmin failures (timeouts, dropped connections, rate limits and HTTP 5xx errors such as 504) are retried twice, after 15 and 45 seconds, within a six-minute limit for all Garmin requests; key, redirect and other permanent errors fail at once. If a refresh still fails, the previous publication stays in place; a stale date is labeled on the site. If GitHub's data file cannot be loaded, the page shows the baseline with a warning.
 
 ### Daily AI review
+
+**Prepare encrypted review** runs separately on trusted `main` after a successful morning or manually dispatched refresh, on changes to its own collector/workflow, or by manual dispatch, through race day. It has read-only repository permissions. Only the collection step uses the existing `GARMIN_API_KEY`, solely with Garmin. `scripts/review.py` selects bounded numeric running and recovery data, class dates and fixed status codes, not routes, names, IDs or credentials. It encrypts the padded report in memory with a PyNaCl sealed box. Only the recipient **public** key belongs here.
+
+The only upload is `review.sealed` in a one-day Actions artifact. **Anyone signed in with read access can download and keep the ciphertext.** No reports in Pages, Git history or logs. The local reader checks the workflow, run, archive digest and freshness, then decrypts with a Windows-user-protected private key. Sealed boxes alone do not authenticate a sender. If the report is missing, invalid, stale or incomplete, verify the affected data directly in Connect. The public refresh is independent of this workflow.
 
 At 11:00 Israel time, after the morning refresh, a Lumi job reviews load, recovery and current fitness. When it changes upcoming workouts, it updates the same dates in the Garmin calendar and publishes them in `assets/coach-plan.json`:
 
